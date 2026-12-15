@@ -1,8 +1,9 @@
 'use client';
 // The app. Layout, motion and geometry are ported from the approved canvas design (design/source/logic.js);
 // the plan itself comes from model.ts, and the data from the files in public/.
-import { Component, type ChangeEvent, type PointerEvent, type UIEvent, type WheelEvent } from 'react';
+import { Component, type ChangeEvent, type MouseEvent, type PointerEvent, type UIEvent, type WheelEvent } from 'react';
 import { View } from './View.tsx';
+import { Below } from './Below.tsx';
 import { build, holidayList, schoolArea, type Model, type School, type Settings } from '../model.ts';
 import { TYPICAL_LEAVE, type Country } from '../holidays.ts';
 import { makeI18n } from '../i18n.ts';
@@ -23,7 +24,7 @@ const DIGIT = { latn: [0.61, 0.39, 0.52, 0.52, 0.6, 0.52, 0.56, 0.48, 0.56, 0.56
 const FLOWERS = 18, PETALS = 26;
 const KEY = 'holidaisy';
 
-type Keep = Partial<Record<'share' | 'link' | 'notes' | 'image' | 'cal' | 'follow' | 'install' | 'ios', boolean>>;
+type Keep = Partial<Record<'share' | 'link' | 'notes' | 'image' | 'cal' | 'follow' | 'install' | 'ios' | 'how', boolean>>;
 type State = Saved & {
   lang: Lang;
   sel: Day | null; month: number | null; lastOut: Day | null; keep: Keep; remind: boolean; weeks: number; night: boolean;
@@ -35,6 +36,23 @@ type Br = { s: Day; e: Day; len: number; days: Day[]; leave: Day[]; all: Day[]; 
 const localToday = () => { const d = new Date(); return toDay(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); };
 const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const flagSrc = (code: string) => `${BASE}/flags/${code}.svg`;
+const POPULAR = ['US', 'GB', 'DE', 'FR', 'ES', 'IT', 'NL', 'CA', 'AU', 'IN', 'AE', 'SA', 'EG', 'BR'];
+
+/** Asks for one thing with a short wait, so a slow or blocked service never holds the page up. */
+async function ask<T>(url: string, read: (text: string) => T | undefined): Promise<T | undefined> {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 1500);
+  try { const r = await fetch(url, { signal: c.signal, credentials: 'omit' }); return r.ok ? read(await r.text()) : undefined; } catch { return undefined; } finally { clearTimeout(t); }
+}
+
+/** The visitor's country: from their connection, else their time zone, else their language settings. */
+async function guessCountry(known: ReadonlySet<string>): Promise<string | undefined> {
+  const ip = (await ask('https://api.country.is/', (t) => JSON.parse(t).country as string)) ?? (await ask('https://www.cloudflare.com/cdn-cgi/trace', (t) => /^loc=([A-Z]{2})$/m.exec(t)?.[1]));
+  if (ip && known.has(ip)) return ip;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  type Zoned = Intl.Locale & { getTimeZones?: () => string[]; timeZones?: string[] };
+  for (const c of known) { try { const l = new Intl.Locale(`und-${c}`) as Zoned; if ((l.getTimeZones?.() ?? l.timeZones)?.includes(tz)) return c; } catch { /* old browser */ } }
+  return navigator.languages.map((l) => { try { return new Intl.Locale(l).maximize().region; } catch { return undefined; } }).find((x) => x && known.has(x));
+}
 
 
 export default class Holidaisy extends Component<Props, State> {
@@ -77,15 +95,19 @@ export default class Holidaisy extends Component<Props, State> {
     this.ro = new ResizeObserver(measure);
     if (this.root) this.ro.observe(this.root);
     window.addEventListener('beforeinstallprompt', this.onBip);
+    window.addEventListener('keydown', this.onKey);
     if (matchMedia('(display-mode: standalone)').matches) this.setState({ keep: { install: true } });
     this.restore();
   }
-  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.st); clearTimeout(this.sync); this.ro?.disconnect(); window.removeEventListener('beforeinstallprompt', this.onBip); }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.st); clearTimeout(this.sync); this.ro?.disconnect(); window.removeEventListener('beforeinstallprompt', this.onBip); window.removeEventListener('keydown', this.onKey); }
   componentDidUpdate(_: Props, old: State) {
     const S = this.state;
     if (S.tick !== old.tick || S.w !== old.w || S.ready !== old.ready || S.lang !== old.lang) this.center(S.tick !== old.tick && S.lang === old.lang);
     if (this.settings(S) !== this.settings(old) || S.lang !== old.lang) { clearTimeout(this.sync); this.sync = setTimeout(() => this.persist(), 250); }
   }
+  onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && this.state.sheet) this.setState({ sheet: null }); };
+  panel: HTMLElement | null = null;
+  panelRef = (el: HTMLElement | null) => { this.panel = el; };
   onBip = (e: Event) => { e.preventDefault(); this.bip = e as State['keep'] & Event & { prompt: () => Promise<void> }; };
 
   /** Settings from the link win, then what this browser saved, then the browser's own region on the home page. */
@@ -100,19 +122,22 @@ export default class Holidaisy extends Component<Props, State> {
     if (fromLink) next = clean({ ...(fromLink as object), country: p.code, year: p.year, lang: p.lang }, base, known);
     else if (saved && typeof saved === 'object') {
       const s = saved as Record<string, unknown>;
-      if (s.country === p.code || p.home) next = clean({ ...s, lang: p.lang, year: p.home ? s.year : p.year }, base, known);
+      if (s.country === p.code || p.home) next = clean({ ...s, lang: p.home ? s.lang : p.lang, year: p.home ? s.year : p.year }, base, known);
     } else if (p.home) {
-      const region = navigator.languages.map((l) => { try { return new Intl.Locale(l).maximize().region; } catch { return undefined; } }).find((r) => r && known.has(r));
-      if (region && region !== p.code) next = { ...base, country: region };
+      // A first visit to the home page: the country from where they are, the language from their device.
+      // Only ever English to Arabic, so a crawler reading the Arabic page in English settings still sees Arabic.
+      const region = await guessCountry(known);
+      const pref = navigator.languages.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l === 'ar' || l === 'en');
+      next = { ...base, country: region ?? p.code, lang: p.lang === 'en' && pref === 'ar' ? 'ar' : p.lang };
     }
     if (next && !p.years.includes(next.year)) next.year = p.year;
     const today = localToday();
     if (next && next.country !== p.code) {
       const ok = await this.load(next.country, next.mate?.country);
       if (!ok) next = null;
-      else { const c = this.cache[next.country]; if (!(saved && (saved as Saved).country === next.country) && !fromLink) next = { ...defaults(next.country, c, p.lang, next.year) }; }
+      else { const c = this.cache[next.country]; if (!(saved && (saved as Saved).country === next.country) && !fromLink) next = { ...defaults(next.country, c, next.lang, next.year) }; }
     } else if (next?.mate) await this.load(next.mate.country);
-    this.t = setTimeout(() => this.setState({ ...(next ?? {}), today, tick: this.state.tick + 1, ready: true } as State), 450);
+    this.t = setTimeout(() => this.setState({ ...(next ?? {}), ...(next ? { lang: next.lang as Lang } : {}), today, tick: this.state.tick + 1, ready: true } as State), 450);
   }
 
   settings(S: State) { return JSON.stringify([S.country, S.region, S.year, S.budget, S.style, S.weekend, S.off, S.moved, S.blocked, S.school, S.area, S.mate]); }
@@ -189,7 +214,7 @@ export default class Holidaisy extends Component<Props, State> {
 
   vals() {
     const S = this.state, P = this.props, C = S.data[S.country], model = this.plan(S)!;
-    const i18n = makeI18n(S.lang, S.country), L = i18n.s, ar = S.lang === 'ar', phone = S.w < 1160, wide = phone && S.w > 600, low = !phone && S.h < 830;
+    const i18n = makeI18n(S.lang, S.country), L = i18n.s, ar = S.lang === 'ar', stack = S.w < 960, phone = S.w < 600, mid = stack && !phone, snug = !stack && S.w < 1200, low = !stack && S.h < 830;
     const num = (n: number) => i18n.num(n);
     const glyphs = Array.from({ length: 10 }, (_, d) => i18n.num(d));
     const dw = /[٠-٩]/.test(glyphs[1]) ? DIGIT.arab : DIGIT.latn;
@@ -211,7 +236,7 @@ export default class Holidaisy extends Component<Props, State> {
     const used = model.used, total = model.total, together = model.together;
     const rows = holidayList(model, S).map((r) => ({
       name: i18n.holiday(r.row.n), on: r.on, has: r.choices.length > 0, date: r.choices.length ? '' : fShort(r.at),
-      knob: r.on ? (ar ? -20 : 20) : 0, track: r.on ? '#112145' : 'rgba(17,33,69,.22)', dim: r.on ? 1 : .5,
+      knob: r.on ? (ar ? -1.25 : 1.25) : 0, track: r.on ? '#112145' : 'rgba(17,33,69,.22)', dim: r.on ? 1 : .5,
       flip: () => this.change({ off: r.on ? [...S.off, r.key] : S.off.filter((k) => k !== r.key) }),
       opts: r.choices.map((d) => ({ t: fShort(d), on: d === r.at, bg: d === r.at ? (r.picked ? COL.hol : COL.maybe) : 'rgba(255,255,255,.7)', pick: () => this.change({ moved: { ...S.moved, [r.key]: d } }) })),
     }));
@@ -229,13 +254,13 @@ export default class Holidaisy extends Component<Props, State> {
     const pickBreak = (x: Br) => () => this.dragged ? null : this.change({ sel: x.s, month: null, lastOut: null, burst: S.burst + 1, dir: x.s >= cur.s ? 1 : -1 });
 
     // Garden
-    const H = phone ? 336 : Math.min(1080, Math.max(700, S.h)), panel = phone ? 0 : 440, k = phone ? .8 : low ? .74 : 1;
+    const H = phone ? 272 : stack ? 310 : Math.min(1080, Math.max(660, S.h)), panel = stack ? 0 : snug ? 392 : 440, k = phone ? .7 : stack ? .8 : low ? .74 : 1;
     const R = (n: number) => (24 + 9.5 * Math.sqrt(n)) * k;
-    const slots = br.map((x) => R(x.len) * 2 + (phone ? 14 : 22) + (x.tog.length ? (phone ? 38 : 54) : 0)), sum = slots.reduce((a, b) => a + b, 0);
-    const room = S.w - panel, padA = phone ? S.w / 2 : 70, padB = phone ? S.w / 2 : panel + 70;
-    const stretch = phone || !br.length ? 0 : Math.max(0, (S.w - padA - padB - sum) / br.length);
+    const slots = br.map((x) => R(x.len) * 2 + (stack ? 14 : 22) + (x.tog.length ? (stack ? 38 : 54) : 0)), sum = slots.reduce((a, b) => a + b, 0);
+    const room = S.w - panel, padA = stack ? S.w / 2 : 70, padB = stack ? S.w / 2 : panel + 70;
+    const stretch = stack || !br.length ? 0 : Math.max(0, (S.w - padA - padB - sum) / br.length);
     const W = Math.max(S.w, padA + sum + padB + stretch * br.length);
-    const ground = H - (phone ? 70 : low ? 156 : 178), hill = (x: number) => ground + Math.sin(x / (phone ? 120 : 210) + 1.1) * (phone ? 9 : 20) - Math.sin(x / 71) * 4;
+    const ground = H - (phone ? 58 : stack ? 70 : low ? 156 : 178), hill = (x: number) => ground + Math.sin(x / (stack ? 120 : 210) + 1.1) * (stack ? 9 : 20) - Math.sin(x / 71) * 4;
     let at = padA;
     const xs = slots.map((s) => { const x = at + (s + stretch) / 2; at += s + stretch; return ar ? W - x : x; });
     let path = `M0 ${hill(0).toFixed(1)}`;
@@ -248,7 +273,7 @@ export default class Holidaisy extends Component<Props, State> {
         live: !!x, on, tab: x ? 0 : -1,
         label: x ? `${fLongR(x.s, x.e)}, ${L.off(n, num)}, ${L.book(x.leave.length, num)}${M && t ? ', ' + L.together(t, num) : ''}` : '',
         pos: `position: absolute; left: 0; top: 0; width: ${Math.round(r * 2)}px; height: ${Math.round(stem + r + 40)}px; margin-left: ${-Math.round(r)}px; margin-top: ${-Math.round(stem + r)}px; padding: 0; border: 0; background: none; cursor: pointer; z-index: ${on ? 3 : 2}; transform: translate(${X.toFixed(1)}px, ${(hill(X) - 4).toFixed(1)}px); visibility: ${x ? 'visible' : 'hidden'}; transition: transform .7s cubic-bezier(.3,1.1,.4,1), visibility 0s ${x ? 0 : .5}s`,
-        grow: `position: absolute; left: 50%; bottom: 40px; width: 240px; height: 400px; margin-left: -120px; overflow: visible; transform-origin: 50% 100%; transform: scale(${live ? (on ? (phone ? 1.16 : 1.28) : 1) : 0}); transition: transform ${live ? .75 : .38}s ${live ? SPRING : 'ease-in'} ${S.tick ? 0 : S.ready ? i * 45 : i * 12}ms`,
+        grow: `position: absolute; left: 50%; bottom: 40px; width: 240px; height: 400px; margin-left: -120px; overflow: visible; transform-origin: 50% 100%; transform: scale(${live ? (on ? (stack ? 1.16 : 1.28) : 1) : 0}); transition: transform ${live ? .75 : .38}s ${live ? SPRING : 'ease-in'} ${S.tick ? 0 : S.ready ? i * 45 : i * 12}ms`,
         sway: `transform-origin: 120px 400px; animation: hSway ${5 + (i % 4) * .8}s ease-in-out ${-i * 1.3}s infinite`,
         stem: `transform: translate(120px, 402px) scaleY(${(stem / 200).toFixed(3)}); transition: transform .7s ${SPRING}`,
         l1: `transform: translate(120px, ${(400 - stem * .3).toFixed(0)}px) scale(${k}); transition: transform .7s ${SPRING}`,
@@ -260,13 +285,13 @@ export default class Holidaisy extends Component<Props, State> {
         twinHead: `transform: translate(${ar ? 10 : -10}px, ${(-stem * .58 / k).toFixed(0)}px) scale(${(.5 + Math.sqrt(x ? t : 1) * .07).toFixed(3)})`, tn: x ? num(t) : '',
         twinPetals: Array.from({ length: PETALS }, (_, p) => { const there = p < t, a = ((there ? p : t - 1) - (t - 1) / 2) * 360 / Math.max(t, 1) * (ar ? -1 : 1); return { fill: COL[x && there && M ? M.kind(x.tog[p]) : 'hol'] ?? COL.hol, st: `transform: rotate(${a.toFixed(1)}deg) scale(${there ? Math.min(1, 2 * Math.PI * .7 / Math.max(t, 1) * 1.35).toFixed(3) : 0}, ${there ? 1 : 0}); transition: transform .65s ${SPRING} ${p * 14}ms` }; }),
         n: num(n), date: x ? fDM(x.s) : '',
-        tag: `position: absolute; left: 50%; bottom: ${phone ? 6 : 4}px; transform: translateX(-50%); white-space: nowrap; font-size: ${phone ? 14 : 15}px; font-weight: ${on ? 700 : 500}; padding: 2px 10px; border-radius: 99px; background: ${on ? 'rgba(255,255,255,.92)' : 'transparent'}; opacity: ${live ? 1 : 0}; transition: opacity .3s, background .3s`,
+        tag: `position: absolute; left: 50%; bottom: ${stack ? 6 : 4}px; transform: translateX(-50%); white-space: nowrap; font-size: ${phone ? .875 : .9375}rem; font-weight: ${on ? 700 : 500}; padding: 2px 10px; border-radius: 99px; background: ${on ? 'rgba(255,255,255,.92)' : 'transparent'}; opacity: ${live ? 1 : 0}; transition: opacity .3s, background .3s`,
         pick: x ? (on ? () => this.change({ month: null }) : pickBreak(x)) : () => {},
       };
     });
     const curX = xs[ci] ?? W / 2;
-    this.view = { curX, mid: phone ? S.w / 2 : ar ? panel + room / 2 : room / 2, xs, br };
-    const curTop = hill(curX) - (82 + Math.min(cur.len, 16) * 5 + (ci % 3) * 16) * k * (phone ? 1.16 : 1.28);
+    this.view = { curX, mid: stack ? S.w / 2 : ar ? panel + room / 2 : room / 2, xs, br };
+    const curTop = hill(curX) - (82 + Math.min(cur.len, 16) * 5 + (ci % 3) * 16) * k * (stack ? 1.16 : 1.28);
     const ab = S.tick % 2 ? 'A' : 'B';
 
     // Month
@@ -283,7 +308,7 @@ export default class Holidaisy extends Component<Props, State> {
         mSt: mOff && M ? `position: absolute; top: 4px; inset-inline-end: 4px; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 2px solid #112145; background: ${COL[M.kind(d)] || '#fff'}; opacity: ${inM ? 1 : .35}` : '',
         schSt: `position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 2px; background: #112145; opacity: ${inM ? .8 : .3}`,
         label: `${fFull(d)}${hol.has(d) ? `, ${i18n.holiday(hol.get(d)!.name)}` : ''}`,
-        st: `position: relative; aspect-ratio: 1 / ${low ? .7 : .92}; min-width: 0; padding: 2px 0 0; border: 0; border-radius: 13px; font-size: 18px; font-weight: ${mine ? 800 : 500}; color: #112145; background: ${c ? (mine ? c : c + (kd === 'wk' ? '40' : '66')) : 'transparent'}; opacity: ${inM || mine ? 1 : .28}; cursor: ${cut || o ? 'pointer' : 'default'}; box-shadow: ${mine ? '0 0 0 2px #fff, 0 6px 12px -6px rgba(17,33,69,.35)' : isToday ? 'inset 0 0 0 2px #112145' : 'none'}; z-index: ${mine ? 1 : 0}; transition: background .3s, opacity .3s, box-shadow .3s; animation: ${mine ? `hPop${ab} .5s ${SPRING} ${Math.max(0, cur.days.indexOf(d)) * 38}ms backwards` : 'none'}`,
+        st: `position: relative; aspect-ratio: 1 / ${low ? .7 : phone ? .84 : .92}; min-width: 0; padding: 2px 0 0; border: 0; border-radius: ${phone ? .75 : .8125}rem; font-size: ${phone ? 1.0625 : 1.125}rem; font-weight: ${mine ? 800 : 500}; color: #112145; background: ${c ? (mine ? c : c + (kd === 'wk' ? '40' : '66')) : 'transparent'}; opacity: ${inM || mine ? 1 : .28}; cursor: ${cut || o ? 'pointer' : 'default'}; box-shadow: ${mine ? '0 0 0 2px #fff, 0 6px 12px -6px rgba(17,33,69,.35)' : isToday ? 'inset 0 0 0 2px #112145' : 'none'}; z-index: ${mine ? 1 : 0}; transition: background .3s, opacity .3s, box-shadow .3s; animation: ${mine ? `hPop${ab} .5s ${SPRING} ${Math.max(0, cur.days.indexOf(d)) * 38}ms backwards` : 'none'}`,
       };
     });
     const perMonth = Array.from({ length: 12 }, (_, i) => br.reduce((n, x) => n + x.days.filter((d) => d >= A0 && d <= Z && mon(d) === i).length, 0));
@@ -294,13 +319,12 @@ export default class Holidaisy extends Component<Props, State> {
     const go = (n: number) => () => { if (br.length) pickBreak(br[(ci + n + br.length) % br.length])(); };
     const q = S.q.trim().toLowerCase();
     const sorted = P.places.map((c) => ({ id: c.c, name: cname(c.c), en: c.n })).sort((a, b) => a.name.localeCompare(b.name, S.lang));
-    const places = S.sheet !== 'place' ? [] : sorted.filter((c) => !q || c.name.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)).map((c) => ({
-      name: c.name, flag: flagSrc(c.id), bg: c.id === S.country ? COL.hol : 'rgba(255,255,255,.65)',
-      pick: () => c.id === S.country ? (regions0.length ? null : this.setState({ sheet: null })) : this.pickCountry(c.id),
+    const places = S.sheet !== 'place' ? [] : [...sorted.filter((c) => c.id === S.country), ...sorted.filter((c) => c.id !== S.country)].filter((c) => !q || c.name.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)).map((c) => ({
+      id: c.id, name: c.name, flag: flagSrc(c.id), on: c.id === S.country,
+      pick: () => (c.id === S.country ? this.setState({ sheet: null }) : this.pickCountry(c.id)),
     }));
-    const regions = [{ id: '', name: L.whole }, ...[...regions0].sort((a, b) => a.name.localeCompare(b.name))].filter((x) => !q || x.name.toLowerCase().includes(q) || regions0.length === 0)
-      .map((x) => ({ name: x.name, bg: x.id === S.region ? COL.hol : 'rgba(255,255,255,.65)', pick: () => x.id === S.region ? this.setState({ sheet: null }) : this.replant({ region: x.id, sel: null, month: null, blocked: [], off: [], moved: {}, lastOut: null, keep: {} }) }));
-    const sheet = (id0: string) => { const on = S.sheet === id0; const id = (id0 === 'keep' || id0 === 'mate') && !phone ? 'set' : id0; return `position: fixed; z-index: 30; ${phone ? 'left: 10px; right: 10px; top: 72px; max-width: 560px; margin: 0 auto; max-height: min(680px, calc(100dvh - 92px - env(safe-area-inset-bottom)))' : `${(id === 'place') !== ar ? 'left' : 'right'}: 40px; ${id === 'place' ? 'bottom: 124px' : 'top: 88px'}; width: 420px; max-height: min(640px, 76vh)`}; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 24px; border-radius: 32px; background: rgba(255,250,244,.88); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); border: 1px solid #fff; box-shadow: 0 40px 80px -30px rgba(17,33,69,.55); transform: ${on ? 'none' : `translateY(${id === 'set' || phone ? -24 : 40}px) scale(.96)`}; opacity: ${on ? 1 : 0}; visibility: ${on ? 'visible' : 'hidden'}; transition: transform .45s ${SPRING}, opacity .25s, visibility 0s ${on ? 0 : .3}s`; };
+    const regions = [{ id: '', name: L.whole }, ...[...regions0].sort((a, b) => a.name.localeCompare(b.name))];
+    const sheet = (id: string) => { const on = S.sheet === id; return `position: fixed; z-index: 30; ${phone ? 'left: .625rem; right: .625rem; top: calc(max(.875rem, env(safe-area-inset-top)) + 3.625rem); max-height: min(34rem, calc(100dvh - 6rem))' : `inset-inline-end: ${stack ? 1.5 : 2.5}rem; top: ${stack ? 4.75 : 5.5}rem; width: 23rem; max-height: min(40rem, calc(100dvh - 7rem))`}; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 0 1.25rem 1.25rem; border-radius: 1.75rem; background: rgba(255,250,244,.94); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); border: 1px solid #fff; box-shadow: 0 40px 80px -30px rgba(17,33,69,.55); transform-origin: ${ar ? 'left' : 'right'} top; transform: ${on ? 'none' : 'translateY(-.75rem) scale(.96)'}; opacity: ${on ? 1 : 0}; visibility: ${on ? 'visible' : 'hidden'}; transition: transform .4s ${SPRING}, opacity .2s, visibility 0s ${on ? 0 : .3}s`; };
     const K = S.keep, mark = (key: keyof Keep) => this.setState((s) => ({ keep: { ...s.keep, [key]: true } }));
     const copy = (text: () => string, key: keyof Keep) => () => { navigator.clipboard?.writeText(text()).then(() => mark(key), () => mark(key)); };
     const where = `${cname(S.country)}${RG ? ` (${RG.name})` : ''}`;
@@ -318,7 +342,7 @@ export default class Holidaisy extends Component<Props, State> {
       };
     });
     const cardA = `${L.h1a} ${num(used)}.`, cardB = `${L.h1b} ${num(total)} ${L.h1c}`.trim(), cardWhere = `${cname(S.country)} ${num(Y)}`, brand = L.logo;
-    const sw = (on: boolean) => ({ track: on ? '#112145' : 'rgba(17,33,69,.22)', knob: `transform: translateX(${on ? (ar ? -20 : 20) : 0}px)` });
+    const sw = (on: boolean) => ({ track: on ? '#112145' : 'rgba(17,33,69,.22)', knob: `transform: translateX(${on ? (ar ? -1.25 : 1.25) : 0}rem)` });
     const act = (key: 'share' | 'link' | 'notes' | 'image', t: string, done: string, fn: () => void) => ({ t: K[key] ? done : t, ok: !!K[key], no: !K[key], bg: K[key] ? COL.wk : '#fff', fn, is_share: key === 'share', is_link: key === 'link', is_notes: key === 'notes', is_image: key === 'image' });
     const sch = S.schools[S.country] ?? null, area = schoolArea(S, sch);
     // Areas that do not line up with a holiday region need their own pick, such as French regions or Dutch school regions.
@@ -330,32 +354,33 @@ export default class Holidaisy extends Component<Props, State> {
     const keepBreaks = () => br.map((x) => ({ s: x.s, e: x.e, len: x.len, leave: x.leave, all: x.all, title: L.timeOff(x.names.join(L.and)), book: L.bookNow(x.names.join(L.and)), bookDays: L.bookDays(x.all.map(fShort).join(', ')) }));
 
     return {
-      dir: L.dir, lang: S.lang, L, phone, desk: !phone, en: !ar, ar, rootRef: this.rootRef, scrollRef: this.scrollRef, farRef: this.farRef,
-      rootSt: `position: relative; overflow: clip; min-height: ${phone ? 'auto' : H + 'px'}; color: #112145; font-family: Rubik, 'Trebuchet MS', sans-serif; font-size: 17px; line-height: 1.4; background-color: ${SKY[m]}; transition: background-color 1.2s`,
-      headSt: `position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: ${phone ? 'max(14px, env(safe-area-inset-top)) 16px 0' : '26px 40px 0'}; pointer-events: none`,
-      logoSt: `display: block; width: ${phone ? (ar ? 108 : 132) : (ar ? 150 : 178)}px; height: auto; pointer-events: auto`,
-      round: `width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #112145; cursor: pointer; pointer-events: auto; ${glass}`,
-      heroSt: `position: relative; z-index: 4; pointer-events: none; padding: ${phone ? '14px 18px 0' : low ? '12px 40px 0' : '34px 40px 0'}`,
-      h1St: `margin: 0; font-family: 'Baloo Bhaijaan 2', Rubik, sans-serif; font-weight: 800; font-size: ${phone ? (M ? 50 : 58) : low || M ? 84 : 104}px; line-height: 1.1; letter-spacing: ${ar ? 0 : '-.025em'}`,
+      dir: L.dir, lang: S.lang, L, phone, en: !ar, ar, rootRef: this.rootRef, scrollRef: this.scrollRef, farRef: this.farRef,
+      rootSt: `position: relative; overflow: clip; min-height: ${stack ? 'auto' : H + 'px'}; color: #112145; font-family: Rubik, 'Trebuchet MS', sans-serif; font-size: 1.0625rem; line-height: 1.4; background-color: ${SKY[m]}; transition: background-color 1.2s`,
+      headSt: `position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: ${stack ? `max(.875rem, env(safe-area-inset-top)) ${mid ? '1.5rem' : '1rem'} 0` : '1.625rem 2.5rem 0'}; pointer-events: none`,
+      logoSt: `display: block; width: ${phone ? (ar ? 6.5 : 7.75) : (ar ? 9.375 : 11.125)}rem; height: auto; pointer-events: auto`,
+      round: `width: ${phone ? 3.125 : 3}rem; height: ${phone ? 3.125 : 3}rem; padding: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 1.0625rem; color: #112145; cursor: pointer; pointer-events: auto; ${glass}`,
+      heroSt: `position: relative; z-index: 4; pointer-events: none; padding: ${phone ? '.75rem 1rem 0' : mid ? '1.25rem 1.5rem 0' : low ? '.75rem 2.5rem 0' : '2.125rem 2.5rem 0'}`,
+      flagBtn: phone ? `width: 3.125rem; height: 3.125rem; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; pointer-events: auto; ${glass}` : `height: 3rem; padding: 0 1rem 0 .625rem; border-radius: 1.5rem; display: flex; align-items: center; gap: .625rem; font-weight: 600; cursor: pointer; pointer-events: auto; ${glass}`,
+      h1St: `margin: 0; font-family: 'Baloo Bhaijaan 2', Rubik, sans-serif; font-weight: 800; font-size: ${phone ? (M ? 2.5 : 2.875) : mid ? (M ? 3.5 : 4) : low || M ? 5.25 : 6.5}rem; line-height: 1.1; letter-spacing: ${ar ? 0 : '-.025em'}`,
       h1Label: `${L.h1a} ${num(used)}. ${`${L.h1b} ${num(total)} ${L.h1c}`.trim()}${M ? `. ${L.together(together, num)}` : ''}`, hasMate: !!M, hasNoMate: !M, c3: roll(together), togetherH: L.togetherH, a: roll(used), b: roll(total), hasOff: !ar,
       keys: ([['hol', L.hol], ['wk', L.wk], ['lv', L.lv], ...(rows.some((r) => r.has && r.on) ? [['maybe', L.maybe]] : []), ...(schoolOn ? [['school', L.schoolKey]] : []), ...(M ? [['mate', M.name]] : [])] as [string, string][]).map(([c, t]) => ({ c: COL[c], t, bar: c === 'school', ring: c === 'mate', petal: c !== 'school' && c !== 'mate' })),
-      keysSt: `display: flex; flex-wrap: wrap; gap: ${phone ? '4px 12px' : '6px 22px'}; margin-top: ${phone ? 8 : 18}px; font-size: ${phone ? (ar ? 13.5 : 14) : 17}px; font-weight: 500`,
-      dockSt: phone ? `position: relative; z-index: 6; margin: 16px ${wide ? 'auto' : '12px'} 0; max-width: 560px; box-sizing: border-box; padding: 8px; border-radius: 28px; display: flex; flex-wrap: wrap; gap: 8px; ${glass}` : `position: absolute; z-index: 6; inset-inline-start: 40px; bottom: ${low ? 22 : 36}px; padding: 10px; border-radius: 32px; display: flex; gap: 10px; align-items: center; ${glass}`,
-      placeSt: `flex: ${phone ? '1 1 100%' : '1 1 auto'}; min-width: 0; height: 52px; padding: 2px 20px 0; border: 0; border-radius: 22px; background: rgba(255,255,255,.75); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer`,
-      leaveSt: `display: flex; align-items: center; justify-content: space-between; height: 52px; border-radius: 22px; background: rgba(255,255,255,.75); flex: ${phone ? '1 1 auto' : 'none'}`,
+      keysSt: `display: flex; flex-wrap: wrap; gap: ${stack ? '.25rem .75rem' : '.375rem 1.375rem'}; margin-top: ${stack ? .5 : 1.125}rem; font-size: ${phone ? .875 : stack ? .9375 : 1.0625}rem; font-weight: 500`,
+      dockSt: phone ? 'position: relative; z-index: 6; margin: .875rem 1rem 0; display: flex; gap: .5rem' : mid ? `position: relative; z-index: 6; width: fit-content; margin: 1.25rem auto 0; padding: .5rem; border-radius: 1.75rem; display: flex; gap: .5rem; align-items: center; ${glass}` : `position: absolute; z-index: 6; inset-inline-start: 2.5rem; bottom: ${low ? 22 : 36}px; padding: .625rem; border-radius: 2rem; display: flex; gap: .625rem; align-items: center; ${glass}`,
+      planSt: `flex: 1; min-width: 0; height: 3.125rem; padding: 2px 1rem 0; border: 0; border-radius: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .9375rem; font-weight: 600; cursor: pointer; ${glass}`, planT: L.planPill(L.styles[S.style], num(Y)),
+      leaveSt: `display: flex; align-items: center; justify-content: space-between; height: ${phone ? 3.125 : 3.25}rem; border-radius: 1.5rem; flex: none; ${phone ? glass : 'background: rgba(255,255,255,.75)'}`,
       country: cname(S.country), openPlace: open('place'), openSet: open('set'), closeSheet: open(null), budget: num(B), budgetKey: `animation: hBump${ab} .35s ${SPRING}`,
       less: () => this.change({ budget: Math.max(0, B - 1), lastOut: null }), more: () => this.change({ budget: Math.min(60, B + 1), lastOut: null }),
-      styleWrap: `position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 52px; border-radius: 22px; background: rgba(255,255,255,.5); ${phone ? 'flex: 1 1 100%' : 'width: 400px'}`,
-      styleThumb: `position: absolute; inset-inline-start: 0; top: 0; width: 33.333%; height: 100%; border-radius: 22px; background: #112145; transform: translateX(${S.style * 100 * (ar ? -1 : 1)}%); transition: transform .45s ${SPRING}`,
-      styleFs: S.w < 380 ? 12.5 : phone ? 14 : 15, styles: L.styles.map((t, i) => ({ t, on: S.style === i, fg: S.style === i ? '#fff' : '#112145', pick: () => this.change({ style: i as 0 | 1 | 2, sel: null, month: null, lastOut: null }) })),
-      gardenSt: phone ? `position: relative; z-index: 2; height: ${H}px; margin-top: -14px` : 'position: absolute; inset: 0; z-index: 2',
+      styleWrap: `position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: ${phone ? 2.75 : 3.25}rem; border-radius: 1.375rem; background: rgba(255,255,255,.5); ${phone ? 'margin-bottom: 1.25rem; box-shadow: inset 0 0 0 1px rgba(17,33,69,.1)' : mid ? 'width: 23rem' : snug ? 'width: 20rem' : 'width: 25rem'}`,
+      styleThumb: `position: absolute; inset-inline-start: 0; top: 0; width: 33.333%; height: 100%; border-radius: 1.375rem; background: #112145; transform: translateX(${S.style * 100 * (ar ? -1 : 1)}%); transition: transform .45s ${SPRING}`,
+      styleFs: S.w < 380 || snug ? .8125 : phone ? .875 : .9375, styles: L.styles.map((t, i) => ({ t, on: S.style === i, fg: S.style === i ? '#fff' : '#112145', pick: () => this.change({ style: i as 0 | 1 | 2, sel: null, month: null, lastOut: null }) })),
+      gardenSt: stack ? `position: relative; z-index: 2; height: ${H}px; margin-top: ${phone ? -6 : -14}px` : 'position: absolute; inset: 0; z-index: 2',
       scrollSt: 'position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; direction: ltr', H, W: Math.ceil(W), hillLine: path, hillFill: `${path}V${H + 4}H0Z`, worldSt: `position: relative; width: ${Math.ceil(W)}px; height: ${H}px`, flowers,
-      farSt: `position: absolute; left: -10%; bottom: 0; width: 140%; height: ${phone ? 190 : 420}px; will-change: transform`,
+      farSt: `position: absolute; left: -10%; bottom: 0; width: 140%; height: ${stack ? 190 : 420}px; will-change: transform`,
       bits: Array.from({ length: 10 }, (_, i) => ({ o: `position: absolute; left: ${curX.toFixed(0)}px; top: ${curTop.toFixed(0)}px; z-index: 4; pointer-events: none; transform: rotate(${i * 36 + 12}deg)`, i: `display: block; width: 13px; height: 20px; margin: -10px 0 0 -6px; border-radius: 60% 60% 50% 50%; background: ${[COL.hol, COL.wk, COL.lv, COL.maybe][i % 4]}; opacity: 0; animation: ${S.burst && S.ready ? `hBit${S.burst % 2 ? 'A' : 'B'} .9s cubic-bezier(.15,.8,.3,1) ${i % 3 * 40}ms` : 'none'}` })),
       onScroll: (e: UIEvent<HTMLDivElement>) => {
         const el = e.currentTarget;
         if (this.far) this.far.style.transform = `translateX(${-el.scrollLeft * .06}px)`;
-        if (!phone || !this.hand) return;
+        if (!stack || !this.hand) return;
         clearTimeout(this.st);
         this.st = setTimeout(() => { this.hand = false; const v = this.view!; const c = el.scrollLeft + S.w / 2; let j = 0; v.xs.forEach((x, i) => { if (Math.abs(x - c) < Math.abs(v.xs[j] - c)) j = i; }); const b = v.br[j]; if (b) pickBreak(b)(); }, 160);
       },
@@ -369,15 +394,15 @@ export default class Holidaisy extends Component<Props, State> {
         window.addEventListener('pointermove', mv);
         window.addEventListener('pointerup', up);
       },
-      panelSt: phone ? `position: relative; z-index: 4; margin: 0 ${wide ? 'auto' : '12px'}; max-width: 560px; box-sizing: border-box; padding: 18px 16px 16px; border-radius: 34px; ${glass.replace('.78', '.93').replace('.5)', '.8)')}` : `position: absolute; z-index: 5; inset-inline-end: 40px; top: ${low ? 84 : 100}px; width: 400px; box-sizing: border-box; padding: ${low ? '16px 24px' : '22px 24px 20px'}; border-radius: 36px; ${glass}`,
-      groundSt: phone ? 'position: relative; z-index: 3; background: #FD606C; padding: 2px 0 calc(22px + env(safe-area-inset-bottom)); margin-top: -2px' : '',
+      panelSt: stack ? `position: relative; z-index: 4; margin: 0 auto; width: calc(100% - ${phone ? 1.25 : 3}rem); max-width: ${mid ? 46 : 34}rem; box-sizing: border-box; scroll-margin-top: 1rem; padding: ${phone ? '1rem .875rem .875rem' : '1.375rem 1.5rem 1.25rem'}; border-radius: ${phone ? 1.75 : 2.25}rem; ${glass.replace('.78', '.93').replace('.5)', '.8)')}` : `position: absolute; z-index: 5; inset-inline-end: 2.5rem; top: ${low ? 5.25 : 6.25}rem; width: ${snug ? 22 : 25}rem; box-sizing: border-box; padding: ${low ? '1rem 1.5rem' : '1.375rem 1.5rem 1.25rem'}; border-radius: 2.25rem; ${glass}`, mid, snug, panelRef: this.panelRef,
+      groundSt: stack ? 'position: relative; z-index: 3; background: #FD606C; padding: 2px 0 1.5rem; margin-top: -2px' : '',
       has: br.length > 0, empty: !br.length,
       range: !cur.len ? '' : new Date(ms(cur.s)).getUTCFullYear() !== new Date(ms(cur.e)).getUTCFullYear() ? `${fDM(cur.s)} – ${fDM(cur.e)}` : fLongR(cur.s, cur.e),
       offT: L.off(cur.len, num), bookT: L.book(cur.leave.length, num), why: cur.names.join(L.and), costs: cur.leave.length > 0,
-      chip: `padding: ${phone ? '5px 11px 4px' : '5px 14px 4px'}; border-radius: 99px; white-space: nowrap; font-size: ${phone ? 15 : 16}px`,
+      chip: `padding: .3125rem ${phone ? .6875 : .875}rem .25rem; border-radius: 99px; white-space: nowrap; font-size: ${phone ? .875 : 1}rem`,
       titleSt: `animation: hSlide${S.dir > 0 !== ar ? 'R' : 'L'}${ab} .45s cubic-bezier(.2,.9,.3,1)`, prev: go(-1), next: go(1), arrow: ar ? 'transform: scaleX(-1)' : 'transform: none',
       month: fMonth(first), wd: Array.from({ length: 7 }, (_, i) => ({ t: fW(3 + ws + i) })), cells,
-      gridSt: `display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; animation: hSlide${S.dir > 0 !== ar ? 'R' : 'L'}${ab} .4s cubic-bezier(.2,.9,.3,1)`,
+      gridSt: `display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: ${phone ? 4 : 5}px; animation: hSlide${S.dir > 0 !== ar ? 'R' : 'L'}${ab} .4s cubic-bezier(.2,.9,.3,1)`,
       rail: perMonth.map((n, i) => { const d = toDay(`${Y}-${String(i + 1).padStart(2, '0')}-01`); return { t: fM(d), label: fMonth(d), bar: `width: 12px; height: ${8 + n * 2}px; border-radius: 6px; background: ${i === m ? '#112145' : n ? COL.hol : 'rgba(17,33,69,.14)'}; transition: height .5s ${SPRING}, background .3s`, w: i === m ? 800 : 500, pick: () => this.setState({ month: i, dir: i >= m ? 1 : -1, tick: S.tick + 1 }) }; }),
       tip: S.lastOut == null && cur.leave.length > 0, outed: S.lastOut != null, outT: S.lastOut != null ? L.out(fShort(S.lastOut)) : '',
       undo: () => this.change({ blocked: S.blocked.filter((x) => x !== S.lastOut), lastOut: null }),
@@ -386,7 +411,9 @@ export default class Holidaisy extends Component<Props, State> {
       placeSheet: sheet('place'), setSheet: sheet('set'), q: S.q, type: (e: ChangeEvent<HTMLInputElement>) => this.setState({ q: e.target.value }), places, nobody: S.sheet === 'place' && !places.length,
       week: Array.from({ length: 7 }, (_, i) => (i + ws) % 7).map((i) => { const on = S.weekend.includes(i); return { t: fW(3 + i), on, bg: on ? COL.wk : 'rgba(255,255,255,.7)', flip: () => { const wk = on ? S.weekend.filter((x) => x !== i) : [...S.weekend, i]; if (wk.length < 4) this.change({ weekend: wk }); } }; }),
       holidays: rows,
-      flag: flagSrc(S.country), regName: RG ? RG.name : (regions0.length ? L.whole : ''), hasReg: regions0.length > 0, regions, regionT: L.region,
+      flag: flagSrc(S.country), regName: RG ? RG.name : '', hasReg: regions0.length > 0, regions, regionT: L.region, regId: S.region,
+      pickRegion: (e: ChangeEvent<HTMLSelectElement>) => this.replant({ region: e.target.value, sel: null, month: null, blocked: [], off: [], moved: {}, lastOut: null, keep: {} }),
+      years: P.years.map((y) => ({ t: num(y), on: y === Y, bg: y === Y ? COL.hol : 'rgba(255,255,255,.7)', pick: () => { if (y !== Y) this.replant({ year: y, sel: null, month: null, blocked: [], lastOut: null, keep: {} }, true); } })),
       yearT: num(Y), flipYear: () => { if (P.years.length > 1) this.replant({ year: P.years[(yi + 1) % P.years.length], sel: null, month: null, blocked: [], lastOut: null, keep: {} }); },
       leftT: B - used > 0 ? L.left(B - used, num) : '', hasLeft: B - used > 0, nextT: cur.next ? L.nextY(cur.next, Y + 1, num) : '', hasNext: cur.next > 0,
       hasTog: !!M && cur.tog.length > 0, togT: M ? L.together(cur.tog.length, num) : '',
@@ -397,9 +424,11 @@ export default class Holidaisy extends Component<Props, State> {
       typeName: (e: ChangeEvent<HTMLInputElement>) => this.change({ mate: { ...S.mate!, name: e.target.value.slice(0, 24) } }),
       mateBudget: S.mate ? num(S.mate.budget) : '', mateLess: () => this.change({ mate: { ...S.mate!, budget: Math.max(0, S.mate!.budget - 1) } }), mateMore: () => this.change({ mate: { ...S.mate!, budget: Math.min(60, S.mate!.budget + 1) } }),
       removeMate: () => this.change({ mate: null, sheet: null }),
-      matePlaces: S.mate && S.sheet === 'mate' ? sorted.filter((c) => !q || c.name.toLowerCase().includes(q) || c.en.toLowerCase().includes(q)).map((c) => ({ name: c.name, flag: flagSrc(c.id), bg: c.id === S.mate!.country ? COL.hol : 'rgba(255,255,255,.65)', pick: () => this.pickMate(c.id) })) : [],
-      mateHasReg: !!mateC && (mateC.regions ?? []).length > 0,
-      mateRegions: mateC && S.mate ? [{ id: '', name: L.whole }, ...[...(mateC.regions ?? [])].sort((a, b) => a.name.localeCompare(b.name))].map((x) => ({ name: x.name, bg: x.id === S.mate!.region ? COL.hol : 'rgba(255,255,255,.65)', pick: () => this.change({ mate: { ...S.mate!, region: x.id } }) })) : [],
+      matePlaces: S.mate && S.sheet === 'mate' ? sorted : [], mateCountry: S.mate?.country ?? '', mateFlag: flagSrc(S.mate?.country ?? S.country),
+      pickMatePlace: (e: ChangeEvent<HTMLSelectElement>) => this.pickMate(e.target.value),
+      mateHasReg: !!mateC && (mateC.regions ?? []).length > 0, mateRegion: S.mate?.region ?? '',
+      mateRegions: mateC && S.mate ? [{ id: '', name: L.whole }, ...[...(mateC.regions ?? [])].sort((a, b) => a.name.localeCompare(b.name))] : [],
+      pickMateRegion: (e: ChangeEvent<HTMLSelectElement>) => this.change({ mate: { ...S.mate!, region: e.target.value } }),
       openKeep: open('keep'), keepSheet: sheet('keep'), card, cardHill: cp + 'V300H0Z', cardSky: SKY[m], cardWhere, cardA, cardB, brand,
       acts: [
         act('share', L.share, L.copied, () => { const url = this.link(); if (navigator.share) navigator.share({ title: L.logo, text: cardA + ' ' + cardB, url }).then(() => mark('share'), () => {}); else navigator.clipboard?.writeText(url).then(() => mark('share')); }),
@@ -415,18 +444,29 @@ export default class Holidaisy extends Component<Props, State> {
       follow: !!K.follow, followSw: sw(!!K.follow),
       flipFollow: () => { if (!K.follow) location.href = `webcal://${location.host}${BASE}/cal/${S.country}${S.region ? '-' + S.region : ''}.ics`; this.setState({ keep: { ...S.keep, follow: !K.follow } }); },
       followNote: L.followNote(model.rows.some((r) => r.m)), followT: K.follow ? L.following : L.follow,
-      installT: K.install ? L.installed : K.ios ? L.installIos : L.install,
-      install: () => { if (this.bip) { const p = this.bip; this.bip = null; p.prompt().then(() => mark('install')); } else if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) mark('ios'); },
+      install: () => { if (this.bip) { const p = this.bip; this.bip = null; p.prompt().then(() => mark('install')); } else mark(/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : 'how'); },
       hasSchool: !!sch, schoolSw: sw(S.school), flipSchool: () => this.change({ school: !S.school }), schoolOn, isFR: showAreas, zones,
       schoolMsg: noSchoolDates ? L.pickArea : schoolOn && !!sch && area && !school.size ? L.noSchool : '', hasSchoolMsg: noSchoolDates || (schoolOn && !!sch && !!area && !school.size),
+      below: {
+        breaksT: L.breaksIn(cname(S.country), num(Y)), holidaysT: L.holidaysIn(cname(S.country), num(Y)),
+        breaks: br.map((x) => ({
+          id: x.s, on: x === cur, range: fLongR(x.s, x.e), off: L.off(x.len, num), book: L.book(x.all.length, num), n: num(x.len),
+          petals: x.days.map((d, p) => ({ fill: COL[kind(d)] ?? COL.hol, t: `rotate(${(((p - (x.len - 1) / 2) * 360 / x.len) * (ar ? -1 : 1)).toFixed(1)}) scale(${Math.min(1, 2 * Math.PI * .7 / x.len * 1.35).toFixed(3)} 1)` })),
+          pick: () => { pickBreak(x)(); this.panel?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: stack ? 'start' : 'center' }); },
+        })),
+        holidays: model.rows.filter((r) => r.d.startsWith(String(Y))).map((r) => ({ id: r.d + r.n, name: i18n.holiday(r.n), date: fShort(toDay(r.s ?? r.d)) })),
+        popular: POPULAR.filter((c) => c !== S.country).map((c) => P.places.find((x) => x.c === c)).filter((x): x is Place => !!x).slice(0, 12).map((c) => ({ name: cname(c.c), flag: flagSrc(c.c), href: `${BASE}${pagePath(S.lang, c.slug)}` })),
+        langs: (['en', 'ar'] as const).map((l) => ({ id: l, name: l === 'ar' ? 'العربية' : 'English', on: l === S.lang, href: `${BASE}${pagePath(l, P.places.find((x) => x.c === S.country)!.slug, Y, P.years[0])}`, go: (e: MouseEvent) => { e.preventDefault(); if (l !== S.lang) this.replant({ lang: l, month: null }); } })),
+        years: P.years.map((y) => ({ t: `${cname(S.country)} ${num(y)}`, on: y === Y, href: `${BASE}${pagePath(S.lang, P.places.find((x) => x.c === S.country)!.slug, y, P.years[0])}` })),
+        allT: L.allCountries(P.places.length, num), all: sorted.map((c) => ({ name: c.name, href: `${BASE}${pagePath(S.lang, P.places.find((x) => x.c === c.id)!.slug)}` })),
+        installed: !!K.install, how: K.ios ? L.installIos : K.how ? L.installHow : '',
+      },
       error: S.error, retry: () => { const c = S.error; this.setState({ error: null }); if (c) this.pickCountry(c); },
     };
   }
 
   pickCountry(code: string) {
-    const c = this.cache[code];
-    const hasRegions = c ? (c.regions ?? []).length > 0 : true;
-    this.replant({ sel: null, month: null, blocked: [], off: [], moved: {}, lastOut: null, keep: {}, q: '', school: this.state.school, country: code }, hasRegions, code);
+    this.replant({ sel: null, month: null, blocked: [], off: [], moved: {}, lastOut: null, keep: {}, q: '', school: this.state.school, country: code }, false, code);
   }
   async pickMate(code: string) {
     if (!(await this.load(code))) return;
@@ -446,60 +486,10 @@ export default class Holidaisy extends Component<Props, State> {
             <button type="button" className="b" onClick={v.retry} style={{ height: 40, padding: '2px 16px 0', border: 0, borderRadius: 20, background: '#FCC00E', fontWeight: 600, cursor: 'pointer' }}>{v.L.retry}</button>
           </div>
         )}
-        {this.footer()}
+        <Below v={v} />
       </>
     );
   }
 
-  /** The text under the app: the breaks and the year's holidays as plain text, and links to every other country. Search engines read this. */
-  footer() {
-    const S = this.state, P = this.props, model = this.plan(S);
-    if (!model) return null;
-    const i = makeI18n(S.lang, S.country), s = i.s, ar = S.lang === 'ar';
-    const name = (c: Place) => (ar ? c.a : c.n);
-    const here = P.places.find((c) => c.c === S.country)!;
-    const others = [...P.places].sort((a, b) => name(a).localeCompare(name(b), S.lang));
-    const rows = model.rows.filter((r) => r.d.startsWith(String(S.year)));
-    return (
-      <footer className="seo" dir={s.dir} lang={S.lang}>
-        <div>
-          <section>
-            <h2>{s.breaksIn(name(here), i.num(S.year))}</h2>
-            <ul>
-              {model.breaks.map((b) => (
-                <li key={b.start}><span>{i.range(b.start, b.end, { day: 'numeric', month: 'long' })}</span><span>{s.off(b.length, i.num)}, {s.book(b.leave.length + b.next.length, i.num)}</span></li>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2>{s.holidaysIn(name(here), i.num(S.year))}</h2>
-            <ul>
-              {rows.map((r) => (
-                <li key={r.d + r.n}><span>{i.holiday(r.n)}</span><span>{i.date(toDay(r.s ?? r.d), { weekday: 'short', day: 'numeric', month: 'long' })}</span></li>
-              ))}
-            </ul>
-          </section>
-          {P.years.length > 1 && (
-            <section className="all">
-              <ul>
-                {P.years.map((y) => (
-                  <li key={y}><a href={`${BASE}${pagePath(S.lang, here.slug, y, P.years[0])}`}>{name(here)} {i.num(y)}</a></li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <section className="all">
-            <h2>{s.others}</h2>
-            <ul>
-              {others.map((c) => (
-                <li key={c.c}><a href={`${BASE}${pagePath(S.lang, c.slug)}`}>{name(c)}</a></li>
-              ))}
-            </ul>
-          </section>
-          <p className="all">{s.credit}</p>
-        </div>
-      </footer>
-    );
-  }
 }
 export type V = ReturnType<Holidaisy['vals']>;
