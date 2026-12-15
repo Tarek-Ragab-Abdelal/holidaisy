@@ -1,20 +1,20 @@
 'use client';
 // The app. Layout, motion and geometry are ported from the approved canvas design (design/source/logic.js);
 // the plan itself comes from model.ts, and the data from the files in public/.
-import { Component, type ChangeEvent, type MouseEvent, type PointerEvent, type UIEvent, type WheelEvent } from 'react';
+import { Component, type ChangeEvent, type PointerEvent, type UIEvent, type WheelEvent } from 'react';
 import { View } from './View.tsx';
 import { Below } from './Below.tsx';
 import { build, holidayList, schoolArea, type Model, type School, type Settings } from '../model.ts';
 import { TYPICAL_LEAVE, type Country } from '../holidays.ts';
 import { makeI18n } from '../i18n.ts';
 import { toDay, type Day } from '../planner.ts';
-import { BASE, pagePath, type Lang } from '../lib/site.ts';
+import { BASE, FALLBACK, pagePath, type Lang } from '../lib/site.ts';
 import { clean, decode, defaults, encode, type Saved } from '../lib/settings.ts';
 import { download, drawCard, planCalendar, shareOrSave } from './keep.ts';
 
 /** A country as listed: English and Arabic names and the first day of its week, worked out once at build time so every browser agrees. */
 export type Place = { c: string; n: string; a: string; slug: string; w: number };
-export type Props = { lang: Lang; code: string; country: Country; school: School | null; schools: string[]; places: Place[]; years: number[]; year: number; today: Day; home: boolean };
+export type Props = { code: string; country: Country; school: School | null; schools: string[]; places: Place[]; years: number[]; year: number; today: Day; home: boolean };
 
 const COL: Record<string, string> = { hol: '#FCC00E', wk: '#8EDAC8', lv: '#FD606C', maybe: '#FCCD9B', school: '#112145' };
 const SKY = ['#CFEBF3', '#CFEBF3', '#D5F2E6', '#D5F2E6', '#D5F2E6', '#FFE9C7', '#FFE9C7', '#FFE9C7', '#FFDDD8', '#FFDDD8', '#FFDDD8', '#CFEBF3'];
@@ -77,7 +77,7 @@ export default class Holidaisy extends Component<Props, State> {
     super(p);
     this.cache[p.code] = p.country;
     this.state = {
-      ...defaults(p.code, p.country, p.lang, p.year), lang: p.lang,
+      ...defaults(p.code, p.country, 'en', p.year), lang: 'en',
       sel: null, month: null, lastOut: null, keep: {}, remind: true, weeks: 6, night: true,
       tick: 0, burst: 0, dir: 1, ready: false, w: 1440, h: 900, sheet: null, q: '', saved: false,
       mounted: false, today: p.today, data: { [p.code]: p.country }, schools: { [p.code]: p.school }, error: null,
@@ -88,7 +88,9 @@ export default class Holidaisy extends Component<Props, State> {
   farRef = (el: SVGSVGElement | null) => { this.far = el; };
 
   componentDidMount() {
-    document.documentElement.classList.add('live');
+    // iPhones otherwise jump back to the last scroll position once the page has its full height.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
     this.setState({ mounted: true });
     const measure = () => { if (this.root) { const w = this.root.clientWidth, h = window.innerHeight; if (w !== this.state.w || h !== this.state.h) this.setState({ w, h }); } };
     measure();
@@ -102,42 +104,52 @@ export default class Holidaisy extends Component<Props, State> {
   componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.st); clearTimeout(this.sync); this.ro?.disconnect(); window.removeEventListener('beforeinstallprompt', this.onBip); window.removeEventListener('keydown', this.onKey); }
   componentDidUpdate(_: Props, old: State) {
     const S = this.state;
+    document.body.style.backgroundColor = this.sky;
     if (S.tick !== old.tick || S.w !== old.w || S.ready !== old.ready || S.lang !== old.lang) this.center(S.tick !== old.tick && S.lang === old.lang);
     if (this.settings(S) !== this.settings(old) || S.lang !== old.lang) { clearTimeout(this.sync); this.sync = setTimeout(() => this.persist(), 250); }
   }
   onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && this.state.sheet) this.setState({ sheet: null }); };
   panel: HTMLElement | null = null;
+  sky = SKY[0];
   panelRef = (el: HTMLElement | null) => { this.panel = el; };
   onBip = (e: Event) => { e.preventDefault(); this.bip = e as State['keep'] & Event & { prompt: () => Promise<void> }; };
 
-  /** Settings from the link win, then what this browser saved, then the browser's own region on the home page. */
+  /** Settings from the link win, then what this browser saved, then where the visitor is. The language is always the visitor's own. */
   async restore() {
     const p = this.props, known = new Set(p.places.map((x) => x.c));
     const fromLink = decode(location.hash);
     let saved: unknown = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { saved = null; }
-    let next: Saved | null = null;
-    const base = defaults(p.code, p.country, p.lang, p.year);
-    if (fromLink) this.quiet = true;
-    if (fromLink) next = clean({ ...(fromLink as object), country: p.code, year: p.year, lang: p.lang }, base, known);
-    else if (saved && typeof saved === 'object') {
+    let next: Saved | undefined, first = false;
+    const lang: Lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+    const base = defaults(p.code, p.country, lang, p.year);
+    const mine = !!saved && typeof saved === 'object';
+    // Looking at a shared plan, or at another country than the saved one, keeps the visitor's own plan as it is.
+    if (fromLink || (mine && !p.home && (saved as Saved).country !== p.code)) this.quiet = true;
+    if (fromLink) next = clean({ ...(fromLink as object), country: p.code, lang }, base, known);
+    else if (mine) {
       const s = saved as Record<string, unknown>;
-      if (s.country === p.code || p.home) next = clean({ ...s, lang: p.home ? s.lang : p.lang, year: p.home ? s.year : p.year }, base, known);
+      if (s.country === p.code || p.home) next = clean({ ...s, lang }, base, known);
     } else if (p.home) {
-      // A first visit to the home page: the country from where they are, the language from their device.
-      // Only ever English to Arabic, so a crawler reading the Arabic page in English settings still sees Arabic.
+      // A first visit to the home page: the country from where they are.
       const region = await guessCountry(known);
-      const pref = navigator.languages.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l === 'ar' || l === 'en');
-      next = { ...base, country: region ?? p.code, lang: p.lang === 'en' && pref === 'ar' ? 'ar' : p.lang };
+      first = true;
+      next = { ...base, country: region ?? FALLBACK[lang] };
     }
-    if (next && !p.years.includes(next.year)) next.year = p.year;
+    next ??= base;
+    if (!p.years.includes(next.year)) next.year = p.year;
     const today = localToday();
-    if (next && next.country !== p.code) {
+    if (next.country !== p.code) {
       const ok = await this.load(next.country, next.mate?.country);
-      if (!ok) next = null;
-      else { const c = this.cache[next.country]; if (!(saved && (saved as Saved).country === next.country) && !fromLink) next = { ...defaults(next.country, c, next.lang, next.year) }; }
-    } else if (next?.mate) await this.load(next.mate.country);
-    this.t = setTimeout(() => this.setState({ ...(next ?? {}), ...(next ? { lang: next.lang as Lang } : {}), today, tick: this.state.tick + 1, ready: true } as State), 450);
+      if (!ok) next = base;
+      else { const c = this.cache[next.country]; if (!(saved && (saved as Saved).country === next.country) && !fromLink) next = { ...defaults(next.country, c, lang, next.year) }; }
+    } else if (next.mate) await this.load(next.mate.country);
+    // A first visit sees the logo finish drawing itself; after that the loading screen leaves as soon as the plan is in.
+    if (first) await sleep(Math.max(0, 1500 - performance.now()));
+    this.setState({ ...next, lang, today, tick: this.state.tick + 1 } as State, () => {
+      document.documentElement.classList.add('up');
+      this.t = setTimeout(() => this.setState({ ready: true }), 200);
+    });
   }
 
   settings(S: State) { return JSON.stringify([S.country, S.region, S.year, S.budget, S.style, S.weekend, S.off, S.moved, S.blocked, S.school, S.area, S.mate]); }
@@ -148,8 +160,8 @@ export default class Holidaisy extends Component<Props, State> {
     if (!c || !place) return;
     const saved: Saved = { lang: S.lang, country: S.country, region: S.region, year: S.year, budget: S.budget, style: S.style, weekend: S.weekend, off: S.off, moved: S.moved, blocked: S.blocked, school: S.school, area: S.area, mate: S.mate };
     if (!this.quiet) try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode */ }
-    const hash = encode(saved, defaults(S.country, c, S.lang, S.year));
-    history.replaceState(history.state, '', `${BASE}${pagePath(S.lang, place.slug, S.year, this.props.years[0])}${hash ? '#' + hash : ''}`);
+    const hash = encode(saved, defaults(S.country, c, S.lang, this.props.years[0]));
+    history.replaceState(history.state, '', `${BASE}${pagePath(place.slug)}${hash ? '#' + hash : ''}`);
     const i = makeI18n(S.lang, S.country), m = this.memo?.m;
     if (m) document.title = `${i.s.seoTitle(S.lang === 'ar' ? place.a : place.n, S.year, m.used, m.total, i.num)} | ${i.s.logo}`;
     document.documentElement.lang = S.lang;
@@ -157,8 +169,9 @@ export default class Holidaisy extends Component<Props, State> {
   }
   link() {
     const S = this.state, place = this.props.places.find((x) => x.c === S.country)!;
-    const hash = encode(S, defaults(S.country, S.data[S.country], S.lang, S.year));
-    return `${location.origin}${BASE}${pagePath(S.lang, place.slug, S.year, this.props.years[0])}${hash ? '#' + hash : ''}`;
+    // A shared link always names its year, so it still shows the same plan after New Year.
+    const hash = encode(S, defaults(S.country, S.data[S.country], S.lang, 0));
+    return `${location.origin}${BASE}${pagePath(place.slug)}${hash ? '#' + hash : ''}`;
   }
 
   async load(...codes: (string | undefined)[]): Promise<boolean> {
@@ -251,6 +264,7 @@ export default class Holidaisy extends Component<Props, State> {
     const inY = cur.days.filter((d) => d >= A0 && d <= Z);
     const home = inY.length ? (inY.filter((d) => mon(d) === mon(inY[0])).length * 2 >= inY.length ? mon(inY[0]) : mon(inY[inY.length - 1])) : Math.max(0, mon(Math.max(A0, S.today)));
     const m = S.month ?? home;
+    this.sky = SKY[m];
     const pickBreak = (x: Br) => () => this.dragged ? null : this.change({ sel: x.s, month: null, lastOut: null, burst: S.burst + 1, dir: x.s >= cur.s ? 1 : -1 });
 
     // Garden
@@ -455,10 +469,9 @@ export default class Holidaisy extends Component<Props, State> {
           pick: () => { pickBreak(x)(); this.panel?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: stack ? 'start' : 'center' }); },
         })),
         holidays: model.rows.filter((r) => r.d.startsWith(String(Y))).map((r) => ({ id: r.d + r.n, name: i18n.holiday(r.n), date: fShort(toDay(r.s ?? r.d)) })),
-        popular: POPULAR.filter((c) => c !== S.country).map((c) => P.places.find((x) => x.c === c)).filter((x): x is Place => !!x).slice(0, 12).map((c) => ({ name: cname(c.c), flag: flagSrc(c.c), href: `${BASE}${pagePath(S.lang, c.slug)}` })),
-        langs: (['en', 'ar'] as const).map((l) => ({ id: l, name: l === 'ar' ? 'العربية' : 'English', on: l === S.lang, href: `${BASE}${pagePath(l, P.places.find((x) => x.c === S.country)!.slug, Y, P.years[0])}`, go: (e: MouseEvent) => { e.preventDefault(); if (l !== S.lang) this.replant({ lang: l, month: null }); } })),
-        years: P.years.map((y) => ({ t: `${cname(S.country)} ${num(y)}`, on: y === Y, href: `${BASE}${pagePath(S.lang, P.places.find((x) => x.c === S.country)!.slug, y, P.years[0])}` })),
-        allT: L.allCountries(P.places.length, num), all: sorted.map((c) => ({ name: c.name, href: `${BASE}${pagePath(S.lang, P.places.find((x) => x.c === c.id)!.slug)}` })),
+        popular: POPULAR.filter((c) => c !== S.country).map((c) => P.places.find((x) => x.c === c)).filter((x): x is Place => !!x).slice(0, 12).map((c) => ({ name: cname(c.c), flag: flagSrc(c.c), href: `${BASE}${pagePath(c.slug)}` })),
+        langs: (['en', 'ar'] as const).map((l) => ({ id: l, name: l === 'ar' ? 'العربية' : 'English', on: l === S.lang, go: () => { if (l !== S.lang) this.replant({ lang: l, month: null }); } })),
+        allT: L.allCountries(P.places.length, num), all: sorted.map((c) => ({ name: c.name, href: `${BASE}${pagePath(P.places.find((x) => x.c === c.id)!.slug)}` })),
         installed: !!K.install, how: K.ios ? L.installIos : K.how ? L.installHow : '',
       },
       error: S.error, retry: () => { const c = S.error; this.setState({ error: null }); if (c) this.pickCountry(c); },

@@ -1,34 +1,24 @@
 'use client';
-// Everything under the garden: two folding rows of cards (breaks, holidays) and the footer.
-// The text is in the page's HTML, folded or not, because search engines read it.
-import { useRef, type ReactNode } from 'react';
+// Everything under the garden: the breaks, the holidays (swiped on phones, a grid on desktop) and the footer.
+import type { ReactNode } from 'react';
 import type { V } from './Holidaisy.tsx';
 import { LOGO_AR, LOGO_EN } from './logos.ts';
 
 const PETAL = 'M0 -10C-13 -20 -21 -27 -21 -38A21 16 0 0 1 21 -38C21 -27 13 -20 0 -10Z';
-const Chevron = ({ d }: { d: string }) => <svg aria-hidden="true" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
-function Row({ title, open, back, on, rtl, children }: { title: string; open: boolean; back: string; on: string; rtl: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLUListElement>(null);
-  const move = (n: number) => () => ref.current?.scrollBy({ left: n * (rtl ? -1 : 1) * ref.current.clientWidth * .8, behavior: 'smooth' });
-  return (
-    <details className="row" open={open}>
-      <summary><h2>{title}</h2><svg aria-hidden="true" className="fold" width="14" height="9" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 1.5L6 6L10.5 1.5" /></svg></summary>
-      <div className="strip">
-        <button type="button" className="b nudge" aria-label={back} onClick={move(-1)}><Chevron d="M9.5 2L2.5 9L9.5 16" /></button>
-        <ul ref={ref} className="sc">{children}</ul>
-        <button type="button" className="b nudge" aria-label={on} onClick={move(1)}><Chevron d="M2.5 2L9.5 9L2.5 16" /></button>
-      </div>
-    </details>
-  );
-}
+const Row = ({ title, kind, children }: { title: string; kind: string; children: ReactNode }) => (
+  <section className="row">
+    <h2>{title}</h2>
+    <ul className={`sc strip ${kind}`}>{children}</ul>
+  </section>
+);
 
 export function Below({ v }: { v: V }) {
   const { L, below: b } = v;
   return (
     <div className="below" dir={v.dir} lang={v.lang}>
       <div className="rows">
-        <Row title={b.breaksT} open={false} back={L.back} on={L.onward} rtl={v.ar}>
+        <Row title={b.breaksT} kind="breaks">
           {b.breaks.map((x) => (
             <li key={x.id}>
               <button type="button" className="b card brk" aria-pressed={x.on} onClick={x.pick}>
@@ -38,7 +28,7 @@ export function Below({ v }: { v: V }) {
             </li>
           ))}
         </Row>
-        <Row title={b.holidaysT} open back={L.back} on={L.onward} rtl={v.ar}>
+        <Row title={b.holidaysT} kind="holidays">
           {b.holidays.map((h) => (
             <li key={h.id} className="card hol"><b>{h.date}</b><span>{h.name}</span></li>
           ))}
@@ -59,9 +49,9 @@ export function Below({ v }: { v: V }) {
           </nav>
           <nav aria-label={L.language} className="more">
             <h2>{L.language}</h2>
-            <ul>{b.langs.map((l) => <li key={l.href}><a href={l.href} lang={l.id} hrefLang={l.id} aria-current={l.on ? 'true' : undefined} onClick={l.go}>{l.name}</a></li>)}</ul>
+            <ul>{b.langs.map((l) => <li key={l.id}><button type="button" lang={l.id} aria-pressed={l.on} onClick={l.go}>{l.name}</button></li>)}</ul>
             <h2>{L.year}</h2>
-            <ul>{b.years.map((y) => <li key={y.href}><a href={y.href} aria-current={y.on ? 'true' : undefined}>{y.t}</a></li>)}</ul>
+            <ul>{v.years.map((y) => <li key={y.t}><button type="button" aria-pressed={y.on} onClick={y.pick}>{y.t}</button></li>)}</ul>
           </nav>
           <details className="every">
             <summary>{b.allT}<svg aria-hidden="true" className="fold" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 1.5L6 6L10.5 1.5" /></svg></summary>

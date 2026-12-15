@@ -1,11 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import '../fonts.css';
-import '../globals.css';
-import { BASE, LANGS, SITE, isLang } from '../../lib/site.ts';
+import './fonts.css';
+import './globals.css';
+import { BASE, SITE } from '../lib/site.ts';
 
-export const dynamicParams = false;
-export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
 export const metadata: Metadata = {
   metadataBase: new URL(SITE + BASE),
   manifest: `${BASE}/manifest.webmanifest`,
@@ -14,11 +12,10 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#D5F2E6' };
 
-export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  const l = isLang(lang) ? lang : 'en';
+// Pages are written in English; the script in page-parts.tsx changes lang and dir before anything is drawn.
+export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang={l} dir={l === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <body>
         {children}
       </body>

@@ -1,6 +1,6 @@
 # Holidaisy
 
-Turns a few leave days into long breaks, for 211 countries, in English and Arabic. A static Next.js site: every country and year is its own pre-rendered page, and the planner runs in the browser.
+Turns a few leave days into long breaks, for 211 countries, in English and Arabic. A static Next.js site: every country is one pre-rendered page (in English; the language and year change inside it), and the planner runs in the browser.
 
 ## Commands
 
@@ -16,7 +16,7 @@ Pushing to `main` builds and deploys to GitHub Pages at https://holidaisy.tarekr
 - `src/planner.ts`: the exact search for the best breaks
 - `src/model.ts`: settings and data in, everything the screen shows out
 - `src/app/Holidaisy.tsx` and `src/app/View.tsx`: the app, ported from the approved canvas design in `design/`
-- `src/app/page-parts.tsx`: page titles, language links and the text below the app
+- `src/app/page-parts.tsx`: page titles, the loading screen and the first language choice
 - `src/locales/`: one file per language
 
 ## Data

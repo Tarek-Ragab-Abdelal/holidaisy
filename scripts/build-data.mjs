@@ -1,7 +1,7 @@
 // Writes one small JSON file per country into public/data, so the site needs no API at runtime.
 import fs from 'node:fs';
 import Holidays from 'date-holidays';
-import { OVERRIDES, WEEKENDS, DEFAULT_REGION } from './overrides.mjs';
+import { OVERRIDES, WEEKENDS, DEFAULT_REGION, LEFT_OUT } from './overrides.mjs';
 
 const DAY = 864e5;
 const OUT = new URL('../public/data/', import.meta.url);
@@ -100,6 +100,7 @@ const library = new Holidays().getCountries('en');
 const index = [];
 
 for (const code of new Set([...Object.keys(library), ...Object.keys(OVERRIDES)])) {
+  if (LEFT_OUT.has(code)) continue;
   const def = OVERRIDES[code];
   const data = { code, name: def?.name ?? names.of(code) ?? library[code], weekend: def?.weekend ?? weekendOf(code), holidays: [] };
   if (def) {

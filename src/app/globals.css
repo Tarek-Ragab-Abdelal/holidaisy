@@ -1,4 +1,4 @@
-body{margin:0;background:#FD606C}
+body{margin:0;background:#D5F2E6}
 a{color:#112145}a:hover{color:#FD606C}
 button,input,select{font:inherit;color:inherit}button{-webkit-tap-highlight-color:transparent}
 .b{transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .3s,color .3s}.b:hover{transform:translateY(-2px)}.b:active{transform:scale(.93)}
@@ -7,16 +7,29 @@ button,input,select{font:inherit;color:inherit}button{-webkit-tap-highlight-colo
 .sc::-webkit-scrollbar{display:none}
 @keyframes hSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 @keyframes hPopA{from{transform:scale(.4);opacity:0}}@keyframes hPopB{from{transform:scale(.4);opacity:0}}@keyframes hBumpA{from{transform:scale(1.35)}}@keyframes hBumpB{from{transform:scale(1.35)}}@keyframes hSlideRA{from{transform:translateX(44px);opacity:0}}@keyframes hSlideRB{from{transform:translateX(44px);opacity:0}}@keyframes hSlideLA{from{transform:translateX(-44px);opacity:0}}@keyframes hSlideLB{from{transform:translateX(-44px);opacity:0}}@keyframes hBitA{0%{transform:translateY(-20px) scale(.4);opacity:1}70%{opacity:1}100%{transform:translateY(-118px) rotate(200deg) scale(.9);opacity:0}}@keyframes hBitB{0%{transform:translateY(-20px) scale(.4);opacity:1}70%{opacity:1}100%{transform:translateY(-118px) rotate(200deg) scale(.9);opacity:0}}
-.w-let{animation:wLet .55s cubic-bezier(.3,1.6,.5,1) both}.w-dot{animation:wDot .6s cubic-bezier(.3,1.5,.5,1) both}.w-sw{animation:wSw .55s cubic-bezier(.3,1.3,.5,1) both}.h-tile{animation:hTile .5s cubic-bezier(.3,1.5,.5,1) both}.h-ray{animation:hPop .45s cubic-bezier(.3,1.9,.5,1) both}
-@keyframes hPop{from{transform:scale(0)}}@keyframes hTile{from{transform:translateX(-90px) scale(.3);opacity:0}}@keyframes wLet{from{transform:translateY(70px) scale(1.1,0)}}@keyframes wDot{from{transform:translateY(-120px) scale(0)}}@keyframes wSw{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important}}
 /* Three screen tiers. Everything is in rem, so this one number sets the scale for each:
    phone under 600px, tablet to 959px, desktop above, and a little larger on very wide screens. */
 html{font-size:100%;-webkit-text-size-adjust:100%}
 @media (max-width:599px){html{font-size:87.5%}}
 @media (min-width:1800px){html{font-size:112.5%}}
-/* The server draws the desktop layout; narrow screens wait for the app to measure itself. */
-@media (max-width:959px){html:not(.live) .app>[dir]:first-child{visibility:hidden}}
+/* Loading screen: on the home page until the visitor's country is known, and on narrow screens until the app has
+   measured itself (the server draws the desktop layout). It leaves by itself if scripts never arrive. */
+.boot{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#D5F2E6;transition:opacity .35s,visibility 0s .35s;animation:bootOut .4s 9s forwards}
+.boot.home,html[lang=ar] .boot{display:grid}@media (max-width:959px){.boot{display:grid}}
+.boot svg{display:none;height:auto;overflow:visible;animation:bob 1.8s ease-in-out 2.4s infinite}
+.boot .b-icon{width:7.5rem}.boot .b-en,.boot .b-ar{width:22rem}
+@media (max-width:599px){.boot .b-icon{display:block}}
+@media (min-width:600px){html:not([lang=ar]) .boot .b-en,html[lang=ar] .boot .b-ar{display:block}}
+.boot .h-hill{animation:hHill .55s cubic-bezier(.2,.9,.3,1.15) both}.boot .h-flower{animation:hFl .85s cubic-bezier(.2,1.1,.35,1) .32s both}.boot .h-petal{animation:lPop .6s cubic-bezier(.3,1.6,.5,1) both}.boot .h-ray{animation:lPop .45s cubic-bezier(.3,1.9,.5,1) both}.boot .h-tile{animation:hTile .5s cubic-bezier(.3,1.5,.5,1) both}.boot .w-let{animation:wLet .55s cubic-bezier(.3,1.6,.5,1) both}.boot .w-dot{animation:wDot .6s cubic-bezier(.3,1.5,.5,1) both}.boot .w-sw{animation:wSw .55s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes hHill{from{transform:translateY(460px)}}@keyframes hFl{from{transform:translateY(330px)}}@keyframes lPop{from{transform:scale(0)}}@keyframes hTile{from{transform:translateX(-90px) scale(.3);opacity:0}}@keyframes wLet{from{transform:translateY(70px) scale(1.1,0)}}@keyframes wDot{from{transform:translateY(-120px) scale(0)}}@keyframes wSw{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.boot svg,.boot svg *{animation:none!important}}
+html.up .boot{opacity:0;visibility:hidden}
+@keyframes bootOut{to{opacity:0;visibility:hidden}}@keyframes bob{50%{transform:translateY(-.5rem)}}
+@media (prefers-reduced-motion:reduce){.boot{animation-delay:9s!important}}
+
+.lost{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:.75rem;padding:1.5rem;text-align:center;color:#112145;font:400 1.0625rem/1.5 Rubik,sans-serif}
+.lost img{width:6rem}.lost h1{margin:0;font:800 1.75rem/1.2 'Baloo Bhaijaan 2',Rubik,sans-serif}.lost p{margin:0}.lost a{color:inherit;font-weight:600}
 
 /* Sheets */
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 -1.25rem .5rem;padding:1.125rem 1.25rem .625rem;background:linear-gradient(#FFFAF4 80%,rgba(255,250,244,0))}
@@ -40,14 +53,12 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:2.5rem;t
 
 /* Under the garden */
 .below{color:#112145;font-family:Rubik,'Trebuchet MS',sans-serif;font-size:1rem;line-height:1.4;background:#FD606C;--pad:max(1rem,env(safe-area-inset-left))}
-.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;padding:.5rem 0 1.5rem}
-.row summary,.every summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.75rem;cursor:pointer;list-style:none}
-.row summary{padding:0 var(--pad)}
-.row summary::-webkit-details-marker,.every summary::-webkit-details-marker{display:none}
-.row h2{margin:0;font:800 1.375rem/1.15 'Baloo Bhaijaan 2',Rubik,sans-serif}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;padding:.5rem 0 1.5rem}
+.row h2{margin:0;padding:0 var(--pad);font:800 1.375rem/1.25 'Baloo Bhaijaan 2',Rubik,sans-serif}
+.every summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:2.75rem;cursor:pointer;list-style:none}
+.every summary::-webkit-details-marker{display:none}
 .fold{flex:none;transition:transform .25s}details[open]>summary .fold{transform:scaleY(-1)}
-.strip{position:relative}
-.strip ul{display:flex;gap:.5rem;list-style:none;margin:0;padding:.5rem var(--pad) .875rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
+.strip{display:flex;gap:.5rem;list-style:none;margin:0;padding:.5rem var(--pad) .875rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);scrollbar-width:none;overscroll-behavior-x:contain}
 .strip li{flex:none;scroll-snap-align:start}
 .card{box-sizing:border-box;border:0;border-radius:1.25rem;background:rgba(255,255,255,.9);color:#112145;text-align:start}
 .card b{display:block;font-weight:700;white-space:nowrap}
@@ -56,14 +67,11 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:2.5rem;t
 .brk svg{flex:none;width:3.5rem;height:3.5rem}.brk span span{display:block;white-space:nowrap}
 .brk[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #112145}
 .hol{width:10.5rem;padding:.75rem 1rem;font-size:.9375rem}
-.nudge{display:none}
-@media (hover:hover) and (min-width:600px){
-.strip{margin:0 var(--pad)}.strip ul{margin:0 -4px;padding-inline:4px;scroll-padding:0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4px,#000 calc(100% - 3rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 4px,#000 calc(100% - 3rem),transparent)}
-[dir=rtl] .strip ul{-webkit-mask-image:linear-gradient(270deg,transparent,#000 4px,#000 calc(100% - 3rem),transparent);mask-image:linear-gradient(270deg,transparent,#000 4px,#000 calc(100% - 3rem),transparent)}
-.strip li:last-child{margin-inline-end:2.5rem}
-.nudge{position:absolute;z-index:2;top:50%;margin-top:-1.5rem;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#112145;color:#fff;cursor:pointer}
-.nudge:first-child{inset-inline-start:-3.5rem}.nudge:last-child{inset-inline-end:-3.5rem}
-[dir=rtl] .nudge svg{transform:scaleX(-1)}
+/* With a mouse, or on a big screen, swiping is awkward: lay every card out instead. */
+@media (min-width:960px),(min-width:600px) and (hover:hover){
+.strip{display:grid;overflow:visible;gap:.625rem;padding:.75rem var(--pad) 1rem}
+.breaks{grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr))}.holidays{grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr))}
+.strip .card{width:100%;height:100%}.strip li,.strip .card>*{min-width:0}.strip .card b{white-space:normal}
 }
 
 /* Footer: the soil under the hill */
@@ -80,7 +88,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:2.5rem;t
 .pop a{display:flex;align-items:center;gap:.625rem;min-height:2.5rem}
 .pop img{flex:none;width:1.375rem;height:1.375rem;border-radius:50%}
 .more ul{display:flex;flex-wrap:wrap;gap:0 1.25rem}.more ul+h2{margin-top:1.25rem}
-.more a{display:flex;align-items:center;min-height:2.5rem}.more a[aria-current]{font-weight:700}
+.more :is(a,button){display:flex;align-items:center;min-height:2.5rem;padding:0;border:0;background:none;cursor:pointer}.more :is([aria-current],[aria-pressed=true]){font-weight:700}
 .every{border-top:1px solid rgba(17,33,69,.16)}.every summary{font-weight:600}
 .every ul{columns:9.5rem;column-gap:1.25rem;padding:.25rem 0 .75rem;font-size:.9375rem}
 .every li{break-inside:avoid}.every a{display:block;padding:.3125rem 0}
@@ -92,7 +100,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-inline-end:2.5rem;t
 .about{grid-column:1/-1}.every,.credit{grid-column:1/-1}
 }
 @media (min-width:960px){
-.rows{padding-top:1.5rem;gap:1rem}
+.rows{padding-top:1.5rem;gap:1.25rem}
 .soil{grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,1fr)}.about{grid-column:auto}
 }
 @media (min-width:1200px){.pop{grid-template-columns:repeat(3,minmax(0,1fr))}}

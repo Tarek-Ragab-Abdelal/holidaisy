@@ -17,7 +17,7 @@ const page = async (o, locale = 'en-US', ip = 'US', timezoneId = 'UTC') => {
   await ctx.route(/api\.country\.is|cdn-cgi\/trace/, (route) => (ip ? route.fulfill({ json: { country: ip }, headers: { 'access-control-allow-origin': '*' } }) : route.abort()));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errors.push(e.message.slice(0, 300)));
-  p.on('console', (m) => { if (m.type() === 'error' && !(ip === null && /ERR_FAILED/.test(m.text()))) errors.push('console: ' + m.text().slice(0, 300)); });
+  p.on('console', (m) => { if (m.type() === 'error' && !(ip === null && /ERR_FAILED/.test(m.text()))) /status of 404/.test(m.text()) || errors.push('console: ' + m.text().slice(0, 300)); });
   return p;
 };
 const h1 = (p) => p.locator('h1 .vh').textContent();
@@ -27,7 +27,7 @@ const log = (...a) => console.log(...a);
 
 // Desktop, Egypt
 let p = await page({ viewport: { width: 1440, height: 900 } });
-await p.goto(U('/en/egypt/'));
+await p.goto(U('/egypt/'));
 await settle(p, 2600);
 assert.equal((await h1(p)).trim(), 'Book 19. Get 64 off');
 log('flowers', await p.locator('.fl[tabindex="0"]').count());
@@ -62,11 +62,9 @@ await placeSheet.getByRole('combobox').selectOption({ label: 'Bayern' });
 await settle(p, 2200);
 assert.equal(await placeSheet.isVisible(), false, 'picking a region closes the sheet');
 log('Bayern:', await h1(p), p.url());
-assert.match(p.url(), /\/en\/germany\/#/);
+assert.match(p.url(), /4321\/germany\/#/);
 assert.match(await p.locator('.rows h2').first().textContent(), /Germany/);
 // A card under the garden opens its break in the calendar
-await p.locator('.row summary').first().click();
-await settle(p, 400);
 await p.locator('.brk').nth(2).click();
 await settle(p, 1500);
 assert.equal(await p.locator('.brk').nth(2).getAttribute('aria-pressed'), 'true');
@@ -85,7 +83,8 @@ log('school:', await h1(p));
 await p.getByRole('button', { name: 'Year', exact: true }).click();
 await settle(p, 2000);
 log('2028:', await h1(p), p.url());
-assert.match(p.url(), /\/en\/germany\/2028\//);
+assert.match(p.url(), /4321\/germany\/#/);
+assert.match(await p.title(), /2028/);
 
 // Partner
 await p.getByRole('button', { name: 'Plan with someone' }).click();
@@ -125,19 +124,20 @@ assert.equal(await h1(q), before);
 log('link reopens the same plan');
 
 // Arabic
-await q.getByRole('button', { name: 'العربية' }).click();
+await q.getByRole('button', { name: 'العربية' }).first().click();
 await settle(q, 2400);
 log('Arabic:', await h1(q), q.url());
-assert.match(q.url(), /\/ar\/germany\/2028\//);
+assert.match(q.url(), /4321\/germany\/#/);
+assert.equal(await q.evaluate(() => document.documentElement.dir), 'rtl');
 await shot(q, 'd7-arabic');
 
 // The home page starts in the visitor's country and language
 for (const [what, locale, ip, tz, path, title, url] of [
-  ['English device in Egypt', 'en-US', 'EG', 'UTC', '/', /Egypt/, /\/en\/egypt\//],
-  ['Arabic device in Germany', 'ar-EG', 'DE', 'UTC', '/', /ألمانيا/, /\/ar\/germany\//],
-  ['Arabic device on the English home page', 'ar-EG', 'EG', 'UTC', '/en/', /مصر/, /\/ar\/egypt\//],
-  ['lookup blocked, Tokyo time zone', 'en-US', null, 'Asia/Tokyo', '/', /Japan/, /\/en\/japan\//],
-  ['French device in Canada', 'fr-FR', 'CA', 'UTC', '/', /Canada/, /\/en\/canada\//],
+  ['English device in Egypt', 'en-US', 'EG', 'UTC', '/', /Egypt/, /4321\/egypt\//],
+  ['Arabic device in Germany', 'ar-EG', 'DE', 'UTC', '/', /ألمانيا/, /4321\/germany\//],
+  ['Arabic device, old English address', 'ar-EG', 'EG', 'UTC', '/en/', /مصر/, /4321\/egypt\//],
+  ['lookup blocked, Tokyo time zone', 'en-US', null, 'Asia/Tokyo', '/', /Japan/, /4321\/japan\//],
+  ['French device in Canada', 'fr-FR', 'CA', 'UTC', '/', /Canada/, /4321\/canada\//],
 ]) {
   const g = await page({ viewport: { width: 1440, height: 900 } }, locale, ip, tz);
   await g.goto(U(path));
@@ -147,15 +147,54 @@ for (const [what, locale, ip, tz, path, title, url] of [
   log('home:', what, '->', g.url());
   await g.context().close();
 }
+// The loading screen covers the home page until the country is known: no other country ever shows first
+{
+  const slow = await page({ viewport: { width: 390, height: 844 } }, 'en-US', null);
+  await slow.context().unroute(/api\.country\.is|cdn-cgi\/trace/);
+  await slow.context().route(/api\.country\.is/, async (r) => { await new Promise((ok) => setTimeout(ok, 1300)); await r.fulfill({ json: { country: 'EG' }, headers: { 'access-control-allow-origin': '*' } }); });
+  await slow.goto(U('/'));
+  const seen = await slow.evaluate(async () => { const out = []; const end = performance.now() + 4500; while (performance.now() < end) { const up = document.documentElement.classList.contains('up'); out.push(up ? document.querySelector('h1 .vh').textContent : 'loading ' + getComputedStyle(document.querySelector('.boot')).visibility); await new Promise((ok) => setTimeout(ok, 40)); } return [...new Set(out)]; });
+  log('seen on a slow first visit:', seen);
+  assert.deepEqual(seen, ['loading visible', 'Book 19. Get 64 off']);
+  await slow.evaluate(() => scrollTo(0, 900));
+  await slow.reload(); await settle(slow, 2500);
+  assert.equal(await slow.evaluate(() => scrollY), 0, 'a reload opens at the top');
+  await slow.context().close();
+}
 // A country's own page stays on that country, wherever the visitor is
 const own = await page({ viewport: { width: 1440, height: 900 } }, 'en-US', 'JP');
-await own.goto(U('/en/egypt/'));
+await own.goto(U('/egypt/'));
 await settle(own, 2500);
-assert.match(own.url(), /\/en\/egypt\//);
+assert.match(own.url(), /4321\/egypt\//);
+
+// Old addresses with a language and a year still open the right plan, and looking around keeps the saved plan
+{
+  const o = await page({ viewport: { width: 1440, height: 900 } });
+  await o.goto(U('/')); await settle(o, 3500);
+  const kept = await o.evaluate(() => localStorage.getItem('holidaisy'));
+  await o.goto(U('/en/germany/2028/')); await settle(o, 2500);
+  assert.match(o.url(), /4321\/germany\/#/); assert.match(await o.title(), /Germany 2028/);
+  await o.goto(U('/palestine/')); await settle(o, 2500);
+  assert.match(await o.title(), /Palestine 2027/);
+  assert.equal(await o.evaluate(() => localStorage.getItem('holidaisy')), kept);
+  await o.goto(U('/israel/')); await settle(o, 500);
+  assert.match(await o.locator('h1').textContent(), /doesn’t exist/);
+  await o.goto(U('/palestine/')); await settle(o, 2000);
+  log('old addresses forward; Palestine:', await h1(o));
+  await o.context().close();
+  // An Arabic phone opens a country page in Arabic without showing English first
+  const a = await page({ viewport: { width: 1440, height: 900 } }, 'ar-EG');
+  await a.goto(U('/palestine/'), { waitUntil: 'commit' });
+  const seen = await a.evaluate(async () => { const out = new Set(), end = performance.now() + 3500; while (performance.now() < end) { const h = document.querySelector('h1 .vh'), boot = document.querySelector('.boot'); if (h && boot) out.add(document.documentElement.classList.contains('up') ? h.textContent : 'loading ' + getComputedStyle(boot).visibility); await new Promise((ok) => setTimeout(ok, 20)); } return [...out]; });
+  log('Arabic visitor sees:', seen);
+  assert.equal(seen.filter((x) => /Book/.test(x)).length, 0);
+  await shot(a, 'd8-palestine-ar');
+  await a.context().close();
+}
 
 // Phone
 const ph = await page({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-await ph.goto(U('/en/egypt/'));
+await ph.goto(U('/egypt/'));
 await settle(ph, 2800);
 await shot(ph, 'p1-egypt');
 await ph.evaluate(() => { const s = document.querySelector('.sc'); s.dispatchEvent(new TouchEvent('touchstart', { bubbles: true })); s.scrollBy({ left: 230 }); });
@@ -167,11 +206,11 @@ await ph.keyboard.press('Escape');
 await settle(ph, 500);
 await ph.getByRole('button', { name: /About a week, 2027/ }).click();
 await settle(ph, 500);
-await ph.getByRole('button', { name: '2028', exact: true }).click();
+await ph.getByRole('group', { name: 'Year' }).getByRole('button', { name: '2028' }).click();
 await settle(ph, 1500);
 await ph.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true }).last().click();
 await settle(ph, 900);
-assert.match(ph.url(), /2028/);
+assert.match(await ph.title(), /2028/);
 await ph.getByRole('button', { name: /Where do you work/ }).click();
 await settle(ph, 600);
 await shot(ph, 'p5-place');
@@ -185,23 +224,24 @@ await ph.getByRole('button', { name: 'Add to home screen' }).click();
 log('install help:', await ph.locator('.how').textContent());
 for (const w of [320, 360, 390, 430, 599, 600, 768, 820, 959, 960, 1024, 1199, 1280, 1440, 1920, 2560]) {
   const z = await page({ viewport: { width: w, height: w < 600 ? 740 : 900 } });
-  for (const u of ['/en/united-states/', '/ar/egypt/']) {
+  for (const [u, l] of [['/united-states/', 'en'], ['/egypt/', 'ar']]) {
+    await z.addInitScript((l) => localStorage.setItem('holidaisy', JSON.stringify({ lang: l })), l);
     await z.goto(U(u)); await settle(z, 900);
     const sw = await z.evaluate(() => document.documentElement.scrollWidth);
-    assert.ok(sw <= w, `sideways scroll at ${w} on ${u}: ${sw}`);
+    assert.ok(sw <= w, `sideways scroll at ${w} on ${u} in ${l}: ${sw}`);
   }
   await z.context().close();
 }
 log('no sideways scroll from 320 to 2560');
-const pa = await page({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-await pa.goto(U('/ar/egypt/'));
+const pa = await page({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, 'ar-EG');
+await pa.goto(U('/egypt/'));
 await settle(pa, 2800);
 await shot(pa, 'p3-arabic');
 await pa.screenshot({ path: SHOTS + 'p4-arabic-full.png', fullPage: true });
 
 // Reduced motion
 const r = await page({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-await r.goto(U('/en/egypt/'));
+await r.goto(U('/egypt/'));
 await settle(r, 1500);
 log('reduced motion, running animations:', await r.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length));
 

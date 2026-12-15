@@ -99,4 +99,4 @@ export function planTogether(me: YearInput, them: YearInput): { me: Plan; them: 
 }
 
 /** Starting points only; the person sets their own balance. */
-export const TYPICAL_LEAVE: Record<string, number> = { EG: 21, SA: 21, AE: 30, QA: 21, KW: 30, GB: 25, FR: 25, DE: 30, TR: 14, US: 10, ID: 12 };
+export const TYPICAL_LEAVE: Record<string, number> = { EG: 21, SA: 21, AE: 30, QA: 21, KW: 30, GB: 25, FR: 25, DE: 30, TR: 14, US: 10, ID: 12, PS: 14 };

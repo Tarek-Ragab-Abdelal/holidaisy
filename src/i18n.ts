@@ -42,7 +42,7 @@ export function makeI18n(lang: Lang, country: string) {
       ((n === 0 && forms.zero) || (forms[plural.select(n)] ?? forms.other!)).replace('{n}', num.format(n)),
     list: (x: string[]) => new Intl.ListFormat(s.tag, { type: 'conjunction' }).format(x),
     holiday: (n: string) => [...new Set(n.split(' / ').map(one))].join(lang === 'ar' ? ' و' : ' and '),
-    country: (code: string, fallback: string) => (code === 'GB' || lang !== 'en' ? (regions.of(code) ?? fallback) : fallback),
+    country: (code: string, fallback: string) => code === 'PS' ? s.palestine : (code === 'GB' || lang !== 'en' ? (regions.of(code) ?? fallback) : fallback),
   };
 }
 export type I18n = ReturnType<typeof makeI18n>;

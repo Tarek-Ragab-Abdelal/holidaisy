@@ -45,7 +45,7 @@ const unb64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.rep
 /** Only what differs from the country's defaults goes in the link, so links stay short. */
 export function encode(s: Saved, defaults: Saved): string {
   const out: Record<string, unknown> = {};
-  for (const k of ['budget', 'style', 'weekend', 'region', 'off', 'moved', 'blocked', 'school', 'area', 'mate'] as const)
+  for (const k of ['year', 'budget', 'style', 'weekend', 'region', 'off', 'moved', 'blocked', 'school', 'area', 'mate'] as const)
     if (JSON.stringify(s[k]) !== JSON.stringify(defaults[k])) out[k] = s[k];
   return Object.keys(out).length ? b64(JSON.stringify(out)) : '';
 }
