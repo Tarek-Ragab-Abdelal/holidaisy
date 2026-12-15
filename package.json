@@ -1,0 +1,33 @@
+{
+  "name": "holidaisy",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs && node scripts/build-school.mjs && node scripts/build-flags.mjs && node scripts/build-feeds.mjs",
+    "dev": "next dev",
+    "test": "node --test",
+    "build": "next build",
+    "preview": "npx serve out",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-bhaijaan-2": "5.3.1",
+    "@fontsource-variable/rubik": "5.3.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "circle-flags": "2.8.3",
+    "date-holidays": "4.0.1",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

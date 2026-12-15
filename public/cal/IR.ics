@@ -1,0 +1,996 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Holidaisy//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Iran holidays
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:IR-2026-01-02-birthday-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260102
+DTEND;VALUE=DATE:20260103
+SUMMARY:Birthday of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-01-16-mabaas-of-muhammad@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260116
+DTEND;VALUE=DATE:20260117
+SUMMARY:Mabaas of Muhammad
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-02-03-birthday-of-imam-mahdi@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260203
+DTEND;VALUE=DATE:20260204
+SUMMARY:Birthday of Imam Mahdi
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-02-11-anniversary-of-islamic-revolution@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260211
+DTEND;VALUE=DATE:20260212
+SUMMARY:Anniversary of Islamic Revolution
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-03-10-martyrdom-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260310
+DTEND;VALUE=DATE:20260311
+SUMMARY:Martyrdom of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-03-20-eid-al-fitr-nationalization-of-the-iranian-oil-industry@h
+ olidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260320
+DTEND;VALUE=DATE:20260321
+SUMMARY:Eid al-Fitr / Nationalization of the Iranian oil industry
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-03-21-holyday-for-fetr-eeid-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260321
+DTEND;VALUE=DATE:20260322
+SUMMARY:Holyday for Fetr Eeid / Nowruz
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-03-22-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260322
+DTEND;VALUE=DATE:20260323
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-03-23-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260323
+DTEND;VALUE=DATE:20260324
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-03-24-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260324
+DTEND;VALUE=DATE:20260325
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-04-01-islamic-republic-day@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260401
+DTEND;VALUE=DATE:20260402
+SUMMARY:Islamic Republic Day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-04-02-sizdah-bedar@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260402
+DTEND;VALUE=DATE:20260403
+SUMMARY:Sizdah Bedar
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-04-13-martyrdom-of-imam-jafar@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260413
+DTEND;VALUE=DATE:20260414
+SUMMARY:Martyrdom of Imam Jafar
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-05-27-eid-al-adha@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260527
+DTEND;VALUE=DATE:20260528
+SUMMARY:Eid al-Adha
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-06-04-eid-al-ghadeer-imam-khomeini-s-demise@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260604
+DTEND;VALUE=DATE:20260605
+SUMMARY:Eid al-Ghadeer / Imam Khomeini's Demise
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-06-05-revolt-of-khordad-15@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260605
+DTEND;VALUE=DATE:20260606
+SUMMARY:Revolt of Khordad 15
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-06-24-tasoua@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260624
+DTEND;VALUE=DATE:20260625
+SUMMARY:Tasoua
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-06-25-ashoura@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260625
+DTEND;VALUE=DATE:20260626
+SUMMARY:Ashoura
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-08-03-arbaeen-e-hosseini@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260803
+DTEND;VALUE=DATE:20260804
+SUMMARY:Arbaeen-e Hosseini
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-08-11-demise-of-prophet-muhammad-and-imam-hassan-mujtaba-@holid
+ aisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260811
+DTEND;VALUE=DATE:20260812
+SUMMARY:Demise of Prophet Muhammad and Imam Hassan (Mujtaba)
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-08-13-martyrdom-of-imam-reza@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260813
+DTEND;VALUE=DATE:20260814
+SUMMARY:Martyrdom of Imam Reza
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-08-21-martyrdom-of-imam-hassan@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260821
+DTEND;VALUE=DATE:20260822
+SUMMARY:Martyrdom of Imam Hassan
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-08-30-birthday-of-muhammad-prophet@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20260830
+DTEND;VALUE=DATE:20260831
+SUMMARY:Birthday of Muhammad Prophet
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-11-13-martyrdom-of-fatima-zahara@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20261113
+DTEND;VALUE=DATE:20261114
+SUMMARY:Martyrdom of Fatima-Zahara
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2026-12-22-birthday-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20261223
+SUMMARY:Birthday of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-01-05-mabaas-of-muhammad@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Mabaas of Muhammad
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-01-23-birthday-of-imam-mahdi@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:Birthday of Imam Mahdi
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-02-11-anniversary-of-islamic-revolution@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+SUMMARY:Anniversary of Islamic Revolution
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-02-28-martyrdom-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+SUMMARY:Martyrdom of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-09-eid-al-fitr@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270309
+DTEND;VALUE=DATE:20270310
+SUMMARY:Eid al-Fitr
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-10-holyday-for-fetr-eeid@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:Holyday for Fetr Eeid
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-20-nationalization-of-the-iranian-oil-industry@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:Nationalization of the Iranian oil industry
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-21-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270321
+DTEND;VALUE=DATE:20270322
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-22-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-23-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270323
+DTEND;VALUE=DATE:20270324
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-03-24-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-04-01-islamic-republic-day@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Islamic Republic Day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-04-02-martyrdom-of-imam-jafar-sizdah-bedar@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:Martyrdom of Imam Jafar / Sizdah Bedar
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-05-16-eid-al-adha@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270516
+DTEND;VALUE=DATE:20270517
+SUMMARY:Eid al-Adha
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-05-24-eid-al-ghadeer@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270525
+SUMMARY:Eid al-Ghadeer
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-06-04-imam-khomeini-s-demise@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270604
+DTEND;VALUE=DATE:20270605
+SUMMARY:Imam Khomeini's Demise
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-06-05-revolt-of-khordad-15@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270605
+DTEND;VALUE=DATE:20270606
+SUMMARY:Revolt of Khordad 15
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-06-14-tasoua@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270614
+DTEND;VALUE=DATE:20270615
+SUMMARY:Tasoua
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-06-15-ashoura@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Ashoura
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-07-24-arbaeen-e-hosseini@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270724
+DTEND;VALUE=DATE:20270725
+SUMMARY:Arbaeen-e Hosseini
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-08-01-demise-of-prophet-muhammad-and-imam-hassan-mujtaba-@holid
+ aisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:Demise of Prophet Muhammad and Imam Hassan (Mujtaba)
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-08-03-martyrdom-of-imam-reza@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270803
+DTEND;VALUE=DATE:20270804
+SUMMARY:Martyrdom of Imam Reza
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-08-10-martyrdom-of-imam-hassan@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270810
+DTEND;VALUE=DATE:20270811
+SUMMARY:Martyrdom of Imam Hassan
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-08-19-birthday-of-muhammad-prophet@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20270819
+DTEND;VALUE=DATE:20270820
+SUMMARY:Birthday of Muhammad Prophet
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-11-02-martyrdom-of-fatima-zahara@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20271102
+DTEND;VALUE=DATE:20271103
+SUMMARY:Martyrdom of Fatima-Zahara
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-12-11-birthday-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20271211
+DTEND;VALUE=DATE:20271212
+SUMMARY:Birthday of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2027-12-25-mabaas-of-muhammad@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20271225
+DTEND;VALUE=DATE:20271226
+SUMMARY:Mabaas of Muhammad
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-01-12-birthday-of-imam-mahdi@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280112
+DTEND;VALUE=DATE:20280113
+SUMMARY:Birthday of Imam Mahdi
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-02-11-anniversary-of-islamic-revolution@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280211
+DTEND;VALUE=DATE:20280212
+SUMMARY:Anniversary of Islamic Revolution
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-02-17-martyrdom-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280217
+DTEND;VALUE=DATE:20280218
+SUMMARY:Martyrdom of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-02-26-eid-al-fitr@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280226
+DTEND;VALUE=DATE:20280227
+SUMMARY:Eid al-Fitr
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-02-27-holyday-for-fetr-eeid@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280227
+DTEND;VALUE=DATE:20280228
+SUMMARY:Holyday for Fetr Eeid
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-03-19-nationalization-of-the-iranian-oil-industry@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280319
+DTEND;VALUE=DATE:20280320
+SUMMARY:Nationalization of the Iranian oil industry
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-03-20-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280320
+DTEND;VALUE=DATE:20280321
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-03-21-martyrdom-of-imam-jafar-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280321
+DTEND;VALUE=DATE:20280322
+SUMMARY:Martyrdom of Imam Jafar / Nowruz
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-03-22-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280322
+DTEND;VALUE=DATE:20280323
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-03-23-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280323
+DTEND;VALUE=DATE:20280324
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-03-31-islamic-republic-day@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280331
+DTEND;VALUE=DATE:20280401
+SUMMARY:Islamic Republic Day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-04-01-sizdah-bedar@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280401
+DTEND;VALUE=DATE:20280402
+SUMMARY:Sizdah Bedar
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-05-05-eid-al-adha@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280505
+DTEND;VALUE=DATE:20280506
+SUMMARY:Eid al-Adha
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-05-13-eid-al-ghadeer@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280513
+DTEND;VALUE=DATE:20280514
+SUMMARY:Eid al-Ghadeer
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-06-02-tasoua@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280602
+DTEND;VALUE=DATE:20280603
+SUMMARY:Tasoua
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-06-03-ashoura-imam-khomeini-s-demise@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280603
+DTEND;VALUE=DATE:20280604
+SUMMARY:Ashoura / Imam Khomeini's Demise
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-06-04-revolt-of-khordad-15@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280604
+DTEND;VALUE=DATE:20280605
+SUMMARY:Revolt of Khordad 15
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-07-13-arbaeen-e-hosseini@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280713
+DTEND;VALUE=DATE:20280714
+SUMMARY:Arbaeen-e Hosseini
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-07-21-demise-of-prophet-muhammad-and-imam-hassan-mujtaba-@holid
+ aisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280721
+DTEND;VALUE=DATE:20280722
+SUMMARY:Demise of Prophet Muhammad and Imam Hassan (Mujtaba)
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-07-23-martyrdom-of-imam-reza@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280723
+DTEND;VALUE=DATE:20280724
+SUMMARY:Martyrdom of Imam Reza
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-07-30-martyrdom-of-imam-hassan@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280730
+DTEND;VALUE=DATE:20280731
+SUMMARY:Martyrdom of Imam Hassan
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-08-08-birthday-of-muhammad-prophet@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20280808
+DTEND;VALUE=DATE:20280809
+SUMMARY:Birthday of Muhammad Prophet
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-10-21-martyrdom-of-fatima-zahara@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20281021
+DTEND;VALUE=DATE:20281022
+SUMMARY:Martyrdom of Fatima-Zahara
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-11-30-birthday-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20281130
+DTEND;VALUE=DATE:20281201
+SUMMARY:Birthday of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-12-14-mabaas-of-muhammad@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20281214
+DTEND;VALUE=DATE:20281215
+SUMMARY:Mabaas of Muhammad
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2028-12-31-birthday-of-imam-mahdi@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20281231
+DTEND;VALUE=DATE:20290101
+SUMMARY:Birthday of Imam Mahdi
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-02-05-martyrdom-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290205
+DTEND;VALUE=DATE:20290206
+SUMMARY:Martyrdom of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-02-10-anniversary-of-islamic-revolution@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290210
+DTEND;VALUE=DATE:20290211
+SUMMARY:Anniversary of Islamic Revolution
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-02-14-eid-al-fitr@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290214
+DTEND;VALUE=DATE:20290215
+SUMMARY:Eid al-Fitr
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-02-15-holyday-for-fetr-eeid@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290215
+DTEND;VALUE=DATE:20290216
+SUMMARY:Holyday for Fetr Eeid
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-10-martyrdom-of-imam-jafar@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290310
+DTEND;VALUE=DATE:20290311
+SUMMARY:Martyrdom of Imam Jafar
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-19-nationalization-of-the-iranian-oil-industry@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290319
+DTEND;VALUE=DATE:20290320
+SUMMARY:Nationalization of the Iranian oil industry
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-20-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290320
+DTEND;VALUE=DATE:20290321
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-21-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290321
+DTEND;VALUE=DATE:20290322
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-22-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290322
+DTEND;VALUE=DATE:20290323
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-23-nowruz@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290323
+DTEND;VALUE=DATE:20290324
+SUMMARY:Nowruz
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-03-31-islamic-republic-day@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290331
+DTEND;VALUE=DATE:20290401
+SUMMARY:Islamic Republic Day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-04-01-sizdah-bedar@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290401
+DTEND;VALUE=DATE:20290402
+SUMMARY:Sizdah Bedar
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-04-24-eid-al-adha@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290424
+DTEND;VALUE=DATE:20290425
+SUMMARY:Eid al-Adha
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-05-02-eid-al-ghadeer@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290502
+DTEND;VALUE=DATE:20290503
+SUMMARY:Eid al-Ghadeer
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-05-22-tasoua@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290522
+DTEND;VALUE=DATE:20290523
+SUMMARY:Tasoua
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-05-23-ashoura@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290523
+DTEND;VALUE=DATE:20290524
+SUMMARY:Ashoura
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-06-03-imam-khomeini-s-demise@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290603
+DTEND;VALUE=DATE:20290604
+SUMMARY:Imam Khomeini's Demise
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-06-04-revolt-of-khordad-15@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290604
+DTEND;VALUE=DATE:20290605
+SUMMARY:Revolt of Khordad 15
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-07-02-arbaeen-e-hosseini@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290702
+DTEND;VALUE=DATE:20290703
+SUMMARY:Arbaeen-e Hosseini
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-07-10-demise-of-prophet-muhammad-and-imam-hassan-mujtaba-@holid
+ aisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290710
+DTEND;VALUE=DATE:20290711
+SUMMARY:Demise of Prophet Muhammad and Imam Hassan (Mujtaba)
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-07-12-martyrdom-of-imam-reza@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290712
+DTEND;VALUE=DATE:20290713
+SUMMARY:Martyrdom of Imam Reza
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-07-20-martyrdom-of-imam-hassan@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290720
+DTEND;VALUE=DATE:20290721
+SUMMARY:Martyrdom of Imam Hassan
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-07-29-birthday-of-muhammad-prophet@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20290729
+DTEND;VALUE=DATE:20290730
+SUMMARY:Birthday of Muhammad Prophet
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-10-11-martyrdom-of-fatima-zahara@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20291011
+DTEND;VALUE=DATE:20291012
+SUMMARY:Martyrdom of Fatima-Zahara
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-11-19-birthday-of-imam-ali@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20291119
+DTEND;VALUE=DATE:20291120
+SUMMARY:Birthday of Imam Ali
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-12-03-mabaas-of-muhammad@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20291203
+DTEND;VALUE=DATE:20291204
+SUMMARY:Mabaas of Muhammad
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+BEGIN:VEVENT
+UID:IR-2029-12-21-birthday-of-imam-mahdi@holidaisy
+DTSTAMP:20261215T145251Z
+DTSTART;VALUE=DATE:20291221
+DTEND;VALUE=DATE:20291222
+SUMMARY:Birthday of Imam Mahdi
+TRANSP:TRANSPARENT
+DESCRIPTION:Follows the moon. The date can move by a day; this calendar upd
+ ates when it is confirmed.
+END:VEVENT
+END:VCALENDAR
