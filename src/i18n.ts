@@ -47,8 +47,10 @@ export function makeI18n(lang: Lang, country: string) {
 }
 export type I18n = ReturnType<typeof makeI18n>;
 
-export function weekStart(country: string): number {
-  const l = new Intl.Locale(`und-${country}`) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
-  return ((l.getWeekInfo?.() ?? l.weekInfo)?.firstDay ?? 1) % 7;
+/** The first day of the week (0 is Sunday), chosen so a country's weekend closes the row: Friday and Saturday give Sunday, Saturday and Sunday give Monday. */
+export function weekStart(weekend: number[]): number {
+  if (!weekend.length) return 1;
+  const late = (start: number) => weekend.reduce((n, d) => n + ((d - start + 7) % 7), 0);
+  return [1, 0, 6, 2, 3, 4, 5].reduce((best, s) => (late(s) > late(best) ? s : best));
 }
 export type { Strings };

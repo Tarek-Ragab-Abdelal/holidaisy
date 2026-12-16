@@ -232,6 +232,60 @@ for (const w of [320, 360, 390, 430, 599, 600, 768, 820, 959, 960, 1024, 1199, 1
   }
   await z.context().close();
 }
+// Weekends end the week; the colour key explains itself; tall flowers stay whole
+{
+  const week = (q) => q.evaluate(() => [...document.querySelectorAll('.month span')].slice(0, 7).map((x) => x.textContent).join(' '));
+  const t = await page({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await t.goto(U('/united-states/')); await settle(t, 2500);
+  assert.equal(await week(t), 'Mon Tue Wed Thu Fri Sat Sun');
+  await t.goto(U('/egypt/')); await settle(t, 2500);
+  assert.equal(await week(t), 'Sun Mon Tue Wed Thu Fri Sat');
+  const term = t.getByRole('button', { name: 'May move' });
+  await term.tap(); await settle(t, 300);
+  assert.match(await t.getByRole('tooltip').textContent(), /isn’t final/);
+  await shot(t, 'p6-tip');
+  await t.getByRole('button', { name: 'Holiday', exact: true }).tap(); await settle(t, 300);
+  assert.match(await t.getByRole('tooltip').textContent(), /public holiday/);
+  await t.touchscreen.tap(200, 130); await settle(t, 300);
+  assert.equal(await t.getByRole('tooltip').count(), 0, 'tapping elsewhere closes it');
+  await t.getByRole('button', { name: /About a week, 2027/ }).tap(); await settle(t, 500);
+  await t.getByRole('button', { name: 'Two weeks +' }).tap(); await settle(t, 600);
+  await shot(t, 'p7-plan');
+  await t.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true }).last().tap(); await settle(t, 1800);
+  const gap = await t.evaluate(() => { const dock = document.querySelector('[aria-haspopup=dialog]').getBoundingClientRect().bottom; return Math.min(...[...document.querySelectorAll('.fl[tabindex="0"] .hd')].map((x) => x.getBoundingClientRect().top)) - dock; });
+  assert.ok(gap > 0, `the tallest flower clears the buttons: ${gap}`);
+  await shot(t, 'p8-tall');
+  await term.tap(); await settle(t, 300);
+  await t.getByRole('tooltip').tap(); await settle(t, 400);
+  assert.equal(await t.getByRole('tooltip').count(), 0, 'tapping the explanation closes it');
+  assert.equal(await t.getByRole('dialog').filter({ visible: true }).count(), 0, 'and nothing under it opens');
+  // The title, the flower and the calendar follow the month bars
+  const said = () => t.locator('[aria-live=polite]').first().textContent();
+  const month = (name) => t.getByRole('button', { name, exact: true }).tap().then(() => settle(t, 900));
+  await t.goto(U('/united-states/')); await settle(t, 2500);
+  await month('July 2027');
+  assert.match(await said(), /July/);
+  assert.match(await t.locator('.fl[aria-pressed=true]').getAttribute('aria-label'), /July/);
+  await month('August 2027');
+  assert.match(await said(), /August.*No break planned/);
+  assert.equal(await t.locator('.fl[aria-pressed=true]').count(), 0);
+  await t.locator('.fl').first().evaluate((e) => e.ownerDocument.querySelector('section[class], .month').scrollIntoView({ block: 'center' }));
+  await shot(t, 'p9-empty-month');
+  await t.getByRole('button', { name: 'Later break' }).tap(); await settle(t, 900);
+  assert.match(await said(), /September/);
+  await month('August 2027');
+  await t.getByRole('button', { name: 'Earlier break' }).tap(); await settle(t, 900);
+  assert.match(await said(), /July/);
+  await t.context().close();
+  const m = await page({ viewport: { width: 1440, height: 900 } });
+  await m.goto(U('/egypt/')); await settle(m, 2500);
+  await m.getByRole('button', { name: 'Your leave' }).hover(); await settle(m, 300);
+  assert.match(await m.getByRole('tooltip').textContent(), /leave day to book/);
+  await shot(m, 'd9-tip');
+  await m.mouse.move(700, 850); await settle(m, 300);
+  assert.equal(await m.getByRole('tooltip').count(), 0);
+  await m.context().close();
+}
 // The footer names its maker, and the colour behind the page follows it so phone bars match
 {
   const f = await page({ viewport: { width: 390, height: 844 } });

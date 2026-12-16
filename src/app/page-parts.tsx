@@ -5,14 +5,14 @@ import path from 'node:path';
 import Holidaisy from './Holidaisy.tsx';
 import { defaults } from '../lib/settings.ts';
 import { build } from '../model.ts';
-import { makeI18n, weekStart } from '../i18n.ts';
+import { makeI18n } from '../i18n.ts';
 import { bySlug, buildDay, countries, getCountry, getSchool, planYears } from '../lib/data.ts';
 import { BASE, FALLBACK, SITE, pagePath } from '../lib/site.ts';
 
 const schools = (): string[] => JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/school/index.json'), 'utf8'));
 const en = makeI18n('en', 'US'), ar = makeI18n('ar', 'EG');
-// Names and week starts are worked out here, once, so every browser shows the same thing as the page.
-const places = () => countries().map((c) => ({ c: c.code, n: en.country(c.code, c.name), a: ar.country(c.code, c.name), slug: c.slug, w: weekStart(c.code) }));
+// Names are worked out here, once, so every browser shows the same thing as the page.
+const places = () => countries().map((c) => ({ c: c.code, n: en.country(c.code, c.name), a: ar.country(c.code, c.name), slug: c.slug }));
 
 export type Where = { code: string; year: number; home: boolean };
 

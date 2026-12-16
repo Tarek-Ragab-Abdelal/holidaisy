@@ -4,6 +4,12 @@ import { css } from './css.ts';
 import { LOGO_AR, LOGO_EN } from './logos.ts';
 import type { V } from './Holidaisy.tsx';
 
+const Switch = ({ on, label, flip }: { on: boolean; label: string; flip: () => void }) => <button type="button" role="switch" className="sw" aria-checked={on} aria-label={label} onClick={flip}><span></span></button>;
+type Pick = { t: string; on: boolean; pick: () => void; bg?: string };
+const Choice = ({ label, items, wrap }: { label: string; items: Pick[]; wrap?: boolean }) => (
+  <div role="group" aria-label={label} className={wrap ? 'choice wrap' : 'choice'}>{items.map((x) => <button key={x.t} type="button" aria-pressed={x.on} onClick={x.pick} style={x.bg ? { background: x.bg } : undefined}>{x.t}</button>)}</div>
+);
+
 export function View({ v }: { v: V }) {
   const lengths = (
 <div role="group" aria-label={v.L.length} style={css(v.styleWrap)}><span aria-hidden="true" style={css(v.styleThumb)}></span>{v.styles.map((s, s_i) => (<Fragment key={s_i}><button type="button" aria-pressed={s.on} onClick={s.pick} style={css(`position: relative; border: 0; background: none; padding: 2px 0 0; font-size: ${v.styleFs}rem; font-weight: 600; white-space: nowrap; cursor: pointer; color: ${s.fg}; transition: color .3s`)}>{s.t}</button></Fragment>))}</div>
@@ -30,7 +36,10 @@ export function View({ v }: { v: V }) {
 <span style={css("display: flex; gap: .22em; margin-top: -.14em")}>{v.L.h1b}<span dir="ltr" style={css("display: flex")}>{v.b.map((d, d_i) => (<Fragment key={d_i}><span style={css(d.box)}><span style={css(d.st)}>{d.g.map((g, g_i) => (<Fragment key={g_i}><span style={css("display: block; height: 1.1em; text-align: center")}>{g.c}</span></Fragment>))}</span></span></Fragment>))}</span>{v.hasOff ? (<><span>{v.L.h1c}</span></>) : null}</span>
 {v.hasMate ? (<><span style={css("display: flex; align-items: center; gap: .22em; margin-top: -.14em; animation: hSlideRA .5s cubic-bezier(.2,.9,.3,1)")}><span dir="ltr" style={css("display: flex")}>{v.c3.map((d, d_i) => (<Fragment key={d_i}><span style={css(d.box)}><span style={css(d.st)}>{d.g.map((g, g_i) => (<Fragment key={g_i}><span style={css("display: block; height: 1.1em; text-align: center")}>{g.c}</span></Fragment>))}</span></span></Fragment>))}</span>{v.togetherH}</span></>) : null}
 </span></h1>
-<div style={css(v.keysSt)}>{v.keys.map((c, c_i) => (<Fragment key={c_i}><span style={css("display: flex; align-items: center; gap: 0.3125rem")}>{c.petal ? (<><svg aria-hidden="true" width="13" height="18" viewBox="-25 -51 50 40"><path d="M0 -12C-13 -22 -25 -30 -25 -44A25 22 0 0 1 25 -44C25 -30 13 -22 0 -12Z" fill={c.c} stroke="#fff" strokeWidth="3"></path></svg></>) : null}{c.ring ? (<><span aria-hidden="true" style={css("display: block; width: 0.6875rem; height: 0.6875rem; box-sizing: border-box; border-radius: 50%; border: 2.500px solid #112145; background: #fff")}></span></>) : null}{c.bar ? (<><span aria-hidden="true" style={css("display: block; width: 0.875rem; height: 0.25rem; border-radius: 2px; background: #112145")}></span></>) : null}{c.t}</span></Fragment>))}</div>
+<div style={css(v.keysSt)}>{v.keys.map((c) => (<span key={c.id} className="key" onPointerEnter={c.enter} onPointerLeave={c.leave}>
+<button type="button" aria-expanded={c.open} aria-describedby={c.open ? 'tip' : undefined} onPointerDown={c.down} onClick={c.press}>{c.petal ? (<><svg aria-hidden="true" width="13" height="18" viewBox="-25 -51 50 40"><path d="M0 -12C-13 -22 -25 -30 -25 -44A25 22 0 0 1 25 -44C25 -30 13 -22 0 -12Z" fill={c.c} stroke="#fff" strokeWidth="3"></path></svg></>) : null}{c.ring ? (<><span aria-hidden="true" style={css("display: block; width: 0.6875rem; height: 0.6875rem; box-sizing: border-box; border-radius: 50%; border: 2.500px solid #112145; background: #fff")}></span></>) : null}{c.bar ? (<><span aria-hidden="true" style={css("display: block; width: 0.875rem; height: 0.25rem; border-radius: 2px; background: #112145")}></span></>) : null}<span className="term">{c.t}</span></button>
+{c.open ? (<span role="tooltip" id="tip" className="tip" onClick={v.closeTip}>{c.tip}</span>) : null}
+</span>))}</div>
 </div>
 
 <div style={css(v.dockSt)}>
@@ -75,7 +84,7 @@ export function View({ v }: { v: V }) {
 </div></div>
 <button type="button" className="b" aria-label={v.L.next} onClick={v.next} style={css("flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgba(255,255,255,.8); display: grid; place-items: center; cursor: pointer")}><svg aria-hidden="true" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" style={css(v.arrow)}><path d="M2.500 2L9.500 9L2.500 16"></path></svg></button>
 </div>
-<div style={css("display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem; margin-top: 0.625rem; font-weight: 600")}><span style={css(`${v.chip}; background: #fff`)}>{v.offT}</span>{v.costs ? (<><span style={css(`${v.chip}; background: #FD606C`)}>{v.bookT}</span></>) : null}{v.hasTog ? (<><span style={css(`${v.chip}; background: #112145; color: #fff`)}>{v.togT}</span></>) : null}{v.hasMateBook ? (<><span style={css(`${v.chip}; background: #fff; box-shadow: inset 0 0 0 2px #FD606C`)}>{v.mateBook}</span></>) : null}{v.hasNext ? (<><span style={css(`${v.chip}; background: #FCCD9B`)}>{v.nextT}</span></>) : null}</div>
+<div style={css("display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem; margin-top: 0.625rem; min-height: 2rem; font-weight: 600")}>{v.lone ? null : (<><span style={css(`${v.chip}; background: #fff`)}>{v.offT}</span>{v.costs ? (<><span style={css(`${v.chip}; background: #FD606C`)}>{v.bookT}</span></>) : null}{v.hasTog ? (<><span style={css(`${v.chip}; background: #112145; color: #fff`)}>{v.togT}</span></>) : null}{v.hasMateBook ? (<><span style={css(`${v.chip}; background: #fff; box-shadow: inset 0 0 0 2px #FD606C`)}>{v.mateBook}</span></>) : null}{v.hasNext ? (<><span style={css(`${v.chip}; background: #FCCD9B`)}>{v.nextT}</span></>) : null}</>)}</div>
 </>) : null}
 {v.empty ? (<><p style={css("margin: 0.75rem 0; text-align: center; font-weight: 500")}>{v.L.none}</p></>) : null}
 <div className="month"><div style={css(v.gridSt)}>
@@ -99,16 +108,26 @@ export function View({ v }: { v: V }) {
 </section>
 <section role="dialog" className="sheet" aria-label={v.L.set} style={css(v.setSheet)}>
 <div className="top"><h2>{v.phone ? v.L.plan : v.L.set}</h2><button type="button" className="b" onClick={v.closeSheet} style={css("height: 2.75rem; padding: 2px 1.25rem 0; border: 0; border-radius: 1.375rem; background: #112145; color: #fff; font-weight: 600; cursor: pointer")}>{v.L.done}</button></div>
-{v.phone ? (<><h3 className="h3">{v.L.length}</h3>{lengths}
-{v.years.length > 1 ? (<><h3 className="h3">{v.L.year}</h3><div role="group" aria-label={v.L.year} style={css("display: flex; gap: .375rem; margin-bottom: 1.25rem")}>{v.years.map((y) => (<button key={y.t} type="button" className="b" aria-pressed={y.on} onClick={y.pick} style={css(`flex: 1; height: 2.75rem; padding: 2px 0 0; border: 0; border-radius: .875rem; background: ${y.bg}; font-weight: 600; cursor: pointer`)}>{y.t}</button>))}</div></>) : null}</>) : null}
-<h3 style={css("margin: 0 0 0.5rem; font-size: 1.0625rem; font-weight: 600")}>{v.L.myw}</h3>
-<div style={css("display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3125rem")}>{v.week.map((d, d_i) => (<Fragment key={d_i}><button type="button" className="b" aria-pressed={d.on} onClick={d.flip} style={css(`height: 2.875rem; padding: 2px 0 0; border: 0; border-radius: 0.875rem; background: ${d.bg}; font-size: 0.875rem; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer`)}>{d.t}</button></Fragment>))}</div>
-{v.hasSchool ? (<><div style={css("display: flex; align-items: center; gap: 0.75rem; margin-top: 1.375rem")}><button type="button" role="switch" aria-checked={v.schoolOn} aria-label={v.L.school} onClick={v.flipSchool} style={css(`flex: none; width: 3.25rem; height: 2rem; padding: 0.25rem; border: 0; border-radius: 6.1875rem; background: ${v.schoolSw.track}; cursor: pointer; transition: background .3s`)}><span style={css(`display: block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; transition: transform .35s cubic-bezier(.3,1.6,.5,1); ${v.schoolSw.knob}`)}></span></button><span style={css("font-size: 1.0625rem; font-weight: 600")}>{v.L.school}</span></div>{v.isFR ? (<><div style={css("display: flex; gap: 0.375rem; margin-top: 0.625rem; padding-inline-start: 4rem")}>{v.zones.map((z, z_i) => (<Fragment key={z_i}><button type="button" className="b" onClick={z.pick} style={css(`height: 2.25rem; padding: 1px 0.75rem 0; border: 0; border-radius: 0.875rem; background: ${z.bg}; font-size: 0.875rem; font-weight: 600; cursor: pointer`)}>{z.t}</button></Fragment>))}</div></>) : null}{v.hasSchoolMsg ? (<><p style={css("margin: 0.5rem 0 0; padding-inline-start: 4rem; font-size: 0.9375rem")}>{v.schoolMsg}</p></>) : null}</>) : null}
-<h3 style={css("margin: 1.375rem 0 0.25rem; font-size: 1.0625rem; font-weight: 600")}>{v.L.myh}</h3>
-{v.holidays.map((h, h_i) => (<Fragment key={h_i}><div style={css(`padding: 0.5rem 0; opacity: ${h.dim}; transition: opacity .3s`)}>
-<div style={css("display: flex; align-items: center; gap: 0.75rem; min-height: 2rem")}><button type="button" role="switch" aria-checked={h.on} aria-label={h.name} onClick={h.flip} style={css(`flex: none; width: 3.25rem; height: 2rem; padding: 0.25rem; border: 0; border-radius: 6.1875rem; background: ${h.track}; cursor: pointer; transition: background .3s`)}><span style={css(`display: block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; transform: translateX(${h.knob}rem); transition: transform .35s cubic-bezier(.3,1.6,.5,1)`)}></span></button><span style={css("flex: 1; font-weight: 500")}>{h.name}</span><span style={css("font-size: 0.9375rem")}>{h.date}</span></div>
-{h.has ? (<><div style={css("display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.5rem; padding-inline-start: 4rem")}>{h.opts.map((o, o_i) => (<Fragment key={o_i}><button type="button" className="b" aria-pressed={o.on} onClick={o.pick} style={css(`height: 2.25rem; padding: 1px 0.75rem 0; border: 0; border-radius: 0.875rem; background: ${o.bg}; font-size: 0.875rem; font-weight: 600; cursor: pointer`)}>{o.t}</button></Fragment>))}</div></>) : null}
-</div></Fragment>))}
+{v.phone ? (<div className="box">
+<h3>{v.L.length}</h3>{lengths}
+{v.years.length > 1 ? (<div className="line"><h3>{v.L.year}</h3><Choice label={v.L.year} items={v.years} /></div>) : null}
+</div>) : null}
+<div className="box">
+<h3>{v.L.myw}</h3>
+<div className="week">{v.week.map((d) => (<button key={d.t} type="button" aria-pressed={d.on} onClick={d.flip} style={{ background: d.bg }}>{d.t}</button>))}</div>
+</div>
+{v.hasSchool ? (<div className="box">
+<div className="line"><h3>{v.L.school}</h3><Switch on={v.schoolOn} label={v.L.school} flip={v.flipSchool} /></div>
+{!v.isFR ? null : v.zones.length < 7 ? <Choice wrap label={v.L.area} items={v.zones} /> : (<select className="field" aria-label={v.L.area} value={v.zones.findIndex((z) => z.on)} onChange={(e) => v.zones[+e.target.value]?.pick()}><option value={-1} disabled>{v.L.area}</option>{v.zones.map((z, i) => (<option key={z.t} value={i}>{z.t}</option>))}</select>)}
+{v.hasSchoolMsg ? (<p>{v.schoolMsg}</p>) : null}
+</div>) : null}
+<div className="box">
+<h3>{v.L.myh}</h3>
+<ul className="hols">{v.holidays.map((h, i) => (<li key={i} className={h.on ? undefined : 'no'}>
+<div><b>{h.name}</b>{h.has ? <Choice wrap label={h.name} items={h.opts} /> : <span>{h.date}</span>}</div>
+<Switch on={h.on} label={h.name} flip={h.flip} />
+</li>))}</ul>
+</div>
 </section>
 <section role="dialog" className="sheet" aria-label={v.L.mateT} style={css(v.mateSheet)}>
 <div className="top"><h2>{v.L.mateT}</h2><button type="button" className="b" onClick={v.closeSheet} style={css("height: 2.75rem; padding: 2px 1.25rem 0; border: 0; border-radius: 1.375rem; background: #112145; color: #fff; font-weight: 600; cursor: pointer")}>{v.L.done}</button></div>
@@ -130,10 +149,15 @@ export function View({ v }: { v: V }) {
 <div style={css("flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem 0.375rem")}>{v.acts.map((a, a_i) => (<Fragment key={a_i}><button type="button" className="b" onClick={a.fn} style={css("display: flex; flex-direction: column; align-items: center; gap: 0.375rem; padding: 0; border: 0; background: none; font-size: 0.875rem; font-weight: 600; cursor: pointer")}><span style={css(`width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; background: ${a.bg}; box-shadow: 0 0.5rem 1rem -0.625rem rgba(17,33,69,.45); transition: background .3s`)}>{a.no ? (<><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{a.is_share ? (<><path d="M11 3v11M7 7l4-4 4 4M5 11v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"></path></>) : null}{a.is_link ? (<><path d="M9.500 12.500a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M12.500 9.500a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"></path></>) : null}{a.is_notes ? (<><path d="M6 3h7l4 4v12H6zM13 3v4h4M9 11h5M9 15h5"></path></>) : null}{a.is_image ? (<><path d="M4 5h14v12H4zM4 14l4-4 4 4 2-2 4 4"></path><circle cx="14.500" cy="8.500" r="1.300"></circle></>) : null}</svg></>) : null}{a.ok ? (<><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round" style={css("animation: hPopA .45s cubic-bezier(.3,1.55,.45,1)")}><path d="M5 11.500l4 4 8-9"></path></svg></>) : null}</span>{a.t}</button></Fragment>))}</div>
 </div>
 <button type="button" className="b" onClick={v.addCal} style={css(`width: 100%; height: 3.375rem; margin-top: 1.375rem; padding: 2px 0 0; border: 0; border-radius: 1.375rem; background: ${v.calBg}; color: ${v.calFg}; font-size: 1.125rem; font-weight: 600; cursor: pointer`)}>{v.calT}</button>
-<div style={css("display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem")}><button type="button" role="switch" aria-checked={v.remind} aria-label={v.L.remind} onClick={v.flipRemind} style={css(`flex: none; width: 3.25rem; height: 2rem; padding: 0.25rem; border: 0; border-radius: 6.1875rem; background: ${v.remSw.track}; cursor: pointer; transition: background .3s`)}><span style={css(`display: block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; transition: transform .35s cubic-bezier(.3,1.6,.5,1); ${v.remSw.knob}`)}></span></button><span style={css("font-weight: 500")}>{v.L.remind}</span></div>
-{v.remind ? (<><div style={css("display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.625rem; padding-inline-start: 4rem")}>{v.weeks.map((w, w_i) => (<Fragment key={w_i}><button type="button" className="b" onClick={w.pick} style={css(`height: 2.25rem; padding: 1px 0.75rem 0; border: 0; border-radius: 0.875rem; background: ${w.bg}; font-size: 0.875rem; font-weight: 600; cursor: pointer`)}>{w.t}</button></Fragment>))}</div></>) : null}
-<div style={css("display: flex; align-items: center; gap: 0.75rem; margin-top: 0.875rem")}><button type="button" role="switch" aria-checked={v.nightSw.on} aria-label={v.L.night} onClick={v.flipNight} style={css(`flex: none; width: 3.25rem; height: 2rem; padding: 0.25rem; border: 0; border-radius: 6.1875rem; background: ${v.nightSw.track}; cursor: pointer; transition: background .3s`)}><span style={css(`display: block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; transition: transform .35s cubic-bezier(.3,1.6,.5,1); ${v.nightSw.knob}`)}></span></button><span style={css("font-weight: 500")}>{v.L.night}</span></div>
-<div style={css("margin-top: 1.375rem; padding-top: 1.125rem; border-top: 1px solid rgba(17,33,69,.1)")}><div style={css("display: flex; align-items: center; gap: 0.75rem")}><button type="button" role="switch" aria-checked={v.follow} aria-label={v.L.follow} onClick={v.flipFollow} style={css(`flex: none; width: 3.25rem; height: 2rem; padding: 0.25rem; border: 0; border-radius: 6.1875rem; background: ${v.followSw.track}; cursor: pointer; transition: background .3s`)}><span style={css(`display: block; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; transition: transform .35s cubic-bezier(.3,1.6,.5,1); ${v.followSw.knob}`)}></span></button><span style={css("font-weight: 600")}>{v.followT}</span></div><p style={css("margin: 0.375rem 0 0; padding-inline-start: 4rem; font-size: 0.9375rem")}>{v.followNote}</p></div>
+<div className="box">
+<div className="line"><h3>{v.L.remind}</h3><Switch on={v.remind} label={v.L.remind} flip={v.flipRemind} /></div>
+{v.remind ? <Choice wrap label={v.L.remind} items={v.weeks} /> : null}
+<div className="line"><h3>{v.L.night}</h3><Switch on={v.night} label={v.L.night} flip={v.flipNight} /></div>
+</div>
+<div className="box">
+<div className="line"><h3>{v.followT}</h3><Switch on={v.follow} label={v.L.follow} flip={v.flipFollow} /></div>
+<p>{v.followNote}</p>
+</div>
 </section>
 </div>
 
