@@ -104,13 +104,23 @@ export default class Holidaisy extends Component<Props, State> {
   componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.st); clearTimeout(this.sync); this.ro?.disconnect(); window.removeEventListener('beforeinstallprompt', this.onBip); window.removeEventListener('keydown', this.onKey); }
   componentDidUpdate(_: Props, old: State) {
     const S = this.state;
-    document.body.style.backgroundColor = this.sky;
+    this.paint();
     if (S.tick !== old.tick || S.w !== old.w || S.ready !== old.ready || S.lang !== old.lang) this.center(S.tick !== old.tick && S.lang === old.lang);
     if (this.settings(S) !== this.settings(old) || S.lang !== old.lang) { clearTimeout(this.sync); this.sync = setTimeout(() => this.persist(), 250); }
   }
   onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && this.state.sheet) this.setState({ sheet: null }); };
   panel: HTMLElement | null = null;
   sky = SKY[0];
+  /** The colour behind the page shows in the phone's own bars: sky at the top, the dark end of the footer at the bottom. */
+  atEnd = false;
+  endIo?: IntersectionObserver;
+  paint() { document.body.style.backgroundColor = this.atEnd ? '#112145' : this.sky; }
+  endRef = (el: HTMLDivElement | null) => {
+    this.endIo?.disconnect();
+    if (!el) return;
+    this.endIo = new IntersectionObserver(([e]) => { this.atEnd = e.isIntersecting; this.paint(); }, { rootMargin: '0px 0px -60px 0px' });
+    this.endIo.observe(el);
+  };
   panelRef = (el: HTMLElement | null) => { this.panel = el; };
   onBip = (e: Event) => { e.preventDefault(); this.bip = e as State['keep'] & Event & { prompt: () => Promise<void> }; };
 
@@ -368,7 +378,7 @@ export default class Holidaisy extends Component<Props, State> {
     const keepBreaks = () => br.map((x) => ({ s: x.s, e: x.e, len: x.len, leave: x.leave, all: x.all, title: L.timeOff(x.names.join(L.and)), book: L.bookNow(x.names.join(L.and)), bookDays: L.bookDays(x.all.map(fShort).join(', ')) }));
 
     return {
-      dir: L.dir, lang: S.lang, L, phone, en: !ar, ar, rootRef: this.rootRef, scrollRef: this.scrollRef, farRef: this.farRef,
+      dir: L.dir, lang: S.lang, L, phone, en: !ar, ar, rootRef: this.rootRef, endRef: this.endRef, scrollRef: this.scrollRef, farRef: this.farRef,
       rootSt: `position: relative; overflow: clip; min-height: ${stack ? 'auto' : H + 'px'}; color: #112145; font-family: Rubik, 'Trebuchet MS', sans-serif; font-size: 1.0625rem; line-height: 1.4; background-color: ${SKY[m]}; transition: background-color 1.2s`,
       headSt: `position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: ${stack ? `max(.875rem, env(safe-area-inset-top)) ${mid ? '1.5rem' : '1rem'} 0` : '1.625rem 2.5rem 0'}; pointer-events: none`,
       logoSt: `display: block; width: ${phone ? (ar ? 6.5 : 7.75) : (ar ? 9.375 : 11.125)}rem; height: auto; pointer-events: auto`,

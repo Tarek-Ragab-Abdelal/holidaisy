@@ -206,7 +206,7 @@ await ph.keyboard.press('Escape');
 await settle(ph, 500);
 await ph.getByRole('button', { name: /About a week, 2027/ }).click();
 await settle(ph, 500);
-await ph.getByRole('group', { name: 'Year' }).getByRole('button', { name: '2028' }).click();
+await ph.getByRole('group', { name: 'Year', exact: true }).getByRole('button', { name: '2028' }).click();
 await settle(ph, 1500);
 await ph.getByRole('button', { name: 'Done', exact: true }).filter({ visible: true }).last().click();
 await settle(ph, 900);
@@ -231,6 +231,19 @@ for (const w of [320, 360, 390, 430, 599, 600, 768, 820, 959, 960, 1024, 1199, 1
     assert.ok(sw <= w, `sideways scroll at ${w} on ${u} in ${l}: ${sw}`);
   }
   await z.context().close();
+}
+// The footer names its maker, and the colour behind the page follows it so phone bars match
+{
+  const f = await page({ viewport: { width: 390, height: 844 } });
+  await f.goto(U('/egypt/')); await settle(f, 2500);
+  const behind = () => f.evaluate(() => document.body.style.backgroundColor);
+  const sky = await behind();
+  await f.evaluate(() => scrollTo(0, 1e6)); await settle(f, 400);
+  assert.equal(await behind(), 'rgb(17, 33, 69)');
+  assert.equal(await f.getByRole('link', { name: 'Buy me a coffee' }).getAttribute('href'), 'https://buymeacoffee.com/tarekragab');
+  await f.evaluate(() => scrollTo(0, 0)); await settle(f, 400);
+  assert.equal(await behind(), sky);
+  await f.context().close();
 }
 log('no sideways scroll from 320 to 2560');
 const pa = await page({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, 'ar-EG');

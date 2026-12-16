@@ -6,6 +6,9 @@ import { LOGO_AR, LOGO_EN } from './logos.ts';
 
 const PETAL = 'M0 -10C-13 -20 -21 -27 -21 -38A21 16 0 0 1 21 -38C21 -27 13 -20 0 -10Z';
 
+const REPO = 'https://github.com/Tarek-Ragab-Abdelal/holidaisy';
+const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
+
 const Row = ({ title, kind, children }: { title: string; kind: string; children: ReactNode }) => (
   <section className="row">
     <h2>{title}</h2>
@@ -47,17 +50,47 @@ export function Below({ v }: { v: V }) {
             <h2>{L.popular}</h2>
             <ul className="pop">{b.popular.map((c) => <li key={c.href}><a href={c.href}><img src={c.flag} alt="" width="22" height="22" loading="lazy" decoding="async" />{c.name}</a></li>)}</ul>
           </nav>
-          <nav aria-label={L.language} className="more">
-            <h2>{L.language}</h2>
-            <ul>{b.langs.map((l) => <li key={l.id}><button type="button" lang={l.id} aria-pressed={l.on} onClick={l.go}>{l.name}</button></li>)}</ul>
-            <h2>{L.year}</h2>
-            <ul>{v.years.map((y) => <li key={y.t}><button type="button" aria-pressed={y.on} onClick={y.pick}>{y.t}</button></li>)}</ul>
-          </nav>
           <details className="every">
             <summary>{b.allT}<svg aria-hidden="true" className="fold" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 1.5L6 6L10.5 1.5" /></svg></summary>
             <ul>{b.all.map((c) => <li key={c.href}><a href={c.href}>{c.name}</a></li>)}</ul>
           </details>
-          <p className="credit">{L.credit}</p>
+          <div className="more">
+            <div role="group" aria-label={L.language}>
+              <h2>{L.language}</h2>
+              <div className="seg">{b.langs.map((l) => <button key={l.id} type="button" lang={l.id} aria-pressed={l.on} onClick={l.go}>{l.name}</button>)}</div>
+            </div>
+            <div role="group" aria-label={L.yearFoot}>
+              <h2>{L.year}</h2>
+              <div className="seg">{v.years.map((y) => <button key={y.t} type="button" aria-pressed={y.on} onClick={y.pick}>{y.t}</button>)}</div>
+            </div>
+          </div>
+        </div>
+        <div className="maker" ref={v.endRef}>
+          <svg aria-hidden="true" className="edge" viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="M0 20C260 56 520 50 820 26S1340 4 1600 30V60H0Z" fill="#112145" /></svg>
+          <div className="deep">
+            {/* A daisy in a coffee cup */}
+            <svg aria-hidden="true" className="cup" viewBox="0 0 120 170">
+              <path d="M58 112C55 92 62 78 58 58" fill="none" stroke="#33AE97" strokeWidth="6" strokeLinecap="round" />
+              <path d="M59 92C70 76 88 76 96 80C90 94 74 100 59 92Z" fill="#33AE97" />
+              <g transform="translate(58 46)">{Array.from({ length: 9 }, (_, n) => <path key={n} d={PETAL} transform={`rotate(${n * 40}) scale(.62 1)`} fill={['#FCC00E', '#FD606C', '#8EDAC8'][n % 3]} />)}<circle r="13" fill="#fff" /></g>
+              <path d="M88 118h8a15 15 0 0 1 0 30h-12" fill="none" stroke="#fff" strokeWidth="7" />
+              <path d="M22 106H90V132A30 30 0 0 1 60 162H52A30 30 0 0 1 22 132Z" fill="#fff" />
+            </svg>
+            <div className="me">
+              <h2>{L.madeBy}</h2>
+              <p>{L.madeText}</p>
+              <a className="coffee" href="https://buymeacoffee.com/tarekragab" target="_blank" rel="noopener">{L.coffee}</a>
+            </div>
+            <ul className="links">
+              <li><Out href="https://tarekragab.com">{L.mySite}</Out></li>
+              <li><Out href="https://www.linkedin.com/in/tarek-ragab/">LinkedIn</Out></li>
+              <li><Out href={REPO}>{L.code}</Out></li>
+              <li><Out href={`${REPO}/issues/new`}>{L.report}</Out></li>
+            </ul>
+            <p className="credit">
+              {L.credHol}: <Out href="https://github.com/commenthol/date-holidays">date-holidays</Out> (<Out href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</Out>). {L.credSchool}: <Out href="https://www.openholidaysapi.org">OpenHolidays</Out>. {L.credFlags}: <Out href="https://github.com/HatScripts/circle-flags">circle-flags</Out> (MIT). {L.check}
+            </p>
+          </div>
         </div>
       </footer>
     </div>
