@@ -98,6 +98,8 @@ export function View({ v }: { v: V }) {
 </section>
 </div>
 
+{/* The sheets are drawn once the page is running: they start closed, and their words would make every country page read alike. */}
+{v.mounted ? (<>
 <button type="button" aria-label={v.L.done} onClick={v.closeSheet} style={css(v.scrim)}></button>
 <section role="dialog" className="sheet" aria-label={v.L.place} style={css(v.placeSheet)}>
 <div className="top"><h2>{v.L.place}</h2><button type="button" className="b x" aria-label={v.L.done} onClick={v.closeSheet}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M2 2l10 10M12 2L2 12"></path></svg></button></div>
@@ -159,6 +161,7 @@ export function View({ v }: { v: V }) {
 <p>{v.followNote}</p>
 </div>
 </section>
+</>) : null}
 </div>
 
 

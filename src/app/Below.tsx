@@ -36,6 +36,10 @@ export function Below({ v }: { v: V }) {
             <li key={h.id} className="card hol"><b>{h.date}</b><span>{h.name}</span></li>
           ))}
         </Row>
+        <section className="facts">
+          {b.aboutT ? <h2>{b.aboutT}</h2> : null}
+          {b.about.map((t, i) => <p key={i}>{t}</p>)}
+        </section>
       </div>
       <footer className="foot">
         <svg aria-hidden="true" className="edge" viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="M0 34C220 2 420 8 700 30S1180 58 1600 16V60H0Z" fill="#FCCD9B" /><path d="M0 34C220 2 420 8 700 30S1180 58 1600 16" fill="none" stroke="#fff" strokeWidth="7" vectorEffect="non-scaling-stroke" /></svg>

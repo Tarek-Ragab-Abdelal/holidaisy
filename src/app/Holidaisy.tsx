@@ -6,6 +6,7 @@ import { View } from './View.tsx';
 import { Below } from './Below.tsx';
 import { build, holidayList, schoolArea, type Model, type School, type Settings } from '../model.ts';
 import { TYPICAL_LEAVE, type Country } from '../holidays.ts';
+import { facts } from '../facts.ts';
 import { makeI18n, weekStart } from '../i18n.ts';
 import { toDay, type Day } from '../planner.ts';
 import { BASE, FALLBACK, pagePath, type Lang } from '../lib/site.ts';
@@ -508,8 +509,14 @@ export default class Holidaisy extends Component<Props, State> {
         popular: POPULAR.filter((c) => c !== S.country).map((c) => P.places.find((x) => x.c === c)).filter((x): x is Place => !!x).slice(0, 12).map((c) => ({ name: cname(c.c), flag: flagSrc(c.c), href: `${BASE}${pagePath(c.slug)}` })),
         langs: (['en', 'ar'] as const).map((l) => ({ id: l, name: l === 'ar' ? 'العربية' : 'English', on: l === S.lang, go: () => { if (l !== S.lang) this.replant({ lang: l, month: null }); } })),
         allT: L.allCountries(P.places.length, num), all: sorted.map((c) => ({ name: c.name, href: `${BASE}${pagePath(P.places.find((x) => x.c === c.id)!.slug)}` })),
+        aboutT: P.home ? '' : L.about.title(cname(S.country), num(Y)),
+        about: P.home ? [L.about.home(P.places.length, num)] : facts(i18n, {
+          place: cname(S.country), year: Y, rows: model.rows, weekend: C.weekend, regions: regions0.length > 0 && !S.region, checked: !!C.checked,
+          budget: B, used, total, breaks: br.map((x) => ({ s: x.s, e: x.e, len: x.len, leave: x.all.length, names: x.names })),
+        }),
         installed: !!K.install, how: K.ios ? L.installIos : K.how ? L.installHow : '',
       },
+      mounted: S.mounted,
       error: S.error, retry: () => { const c = S.error; this.setState({ error: null }); if (c) this.pickCountry(c); },
     };
   }

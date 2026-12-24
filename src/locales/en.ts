@@ -1,5 +1,7 @@
 // Every language is one file with this shape. Add a file, list it in i18n.ts, and TypeScript flags anything missing.
 type F = (n: number) => string;
+// When a name already holds an "and", a comma keeps the list readable.
+const list = (names: string[], more: number, f: F) => more ? `${names.join(', ')} and ${f(more)} more` : names.length > 2 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join(names.some((x) => x.includes(' and ')) ? ', and ' : ' and ');
 export const en = {
   tag: 'en-GB',
   dir: 'ltr' as 'ltr' | 'rtl',
@@ -107,6 +109,33 @@ export const en = {
   calName: 'Holidaisy plan',
   noteHead: (place: string, y: string) => `Holidaisy, ${place} ${y}`,
   language: 'Language',
+  about: {
+    title: (place: string, y: string) => `${place} in ${y}`,
+    count: (place: string, y: string, n: number, multi: number, days: number, f: F) => multi
+      ? `${place} has ${f(n)} public holidays in ${y}, ${f(days)} days in all, because ${multi === 1 ? 'one of them lasts' : `${f(multi)} of them last`} more than a day.`
+      : `${place} has ${f(n)} public holidays in ${y}.`,
+    none: (place: string, y: string) => `There are no public holidays for ${place} in ${y} in the data Holidaisy uses.`,
+    weekend: (kind: string, days: string[], near: string[]) => kind === 'satSun' ? 'The weekend is Saturday and Sunday.'
+      : kind === 'friSat' ? 'The working week runs from Sunday to Thursday, with Friday and Saturday off.'
+      : kind === 'one' ? `${days[0]} is the only weekly day off, so a holiday on a ${near[0]} or a ${near[1]} still gives you a day off.`
+      : `The weekend is ${days.join(' and ')}, which is not the usual pair of days.`,
+    lost: (names: string[], more: number, f: F) => names.length + more === 1 ? `${names[0]} falls on a weekend this year, so it adds no day off.`
+      : `${list(names, more, f)} fall on a weekend this year, so they add no day off.`,
+    covered: (names: string[], days: string) => `${list(names, 0, String)} ${names.length === 1 ? 'falls' : 'fall'} on a weekend, so ${days} ${names.length === 1 ? 'is' : 'are'} off instead.`,
+    noneLost: 'None of them falls on a weekend this year, so each one is a real day off.',
+    busy: (month: string, n: number, f: F) => `${month} has the most holidays, ${f(n)} of them.`,
+    plan: (budget: number, used: number, total: number, breaks: number, f: F) => `With ${f(budget)} leave days, Holidaisy books ${f(used)} and gets you ${f(total)} days off in ${breaks === 1 ? 'one break' : `${f(breaks)} breaks`}.`,
+    best: (range: string, len: number, leave: number, names: string, f: F) => leave
+      ? `The longest is ${range}: book ${leave === 1 ? 'one day' : `${f(leave)} days`} and you are off for ${f(len)}${names ? `, around ${names}` : ''}.`
+      : `The longest is ${range}, ${f(len)} days off without booking any leave${names ? `, around ${names}` : ''}.`,
+    free: (n: number, f: F) => `${f(n)} of the breaks need no leave at all.`,
+    moon: (names: string[], more: number, f: F) => `${list(names, more, f)} ${names.length + more > 1 ? 'follow' : 'follows'} the moon, so ${names.length + more > 1 ? 'their dates' : 'its date'} can move by a day or two.`,
+    marked: 'They are marked May move until the date is announced.',
+    moved: (names: string[], more: number, f: F) => `${list(names, more, f)} ${names.length + more > 1 ? 'are' : 'is'} moved to a Thursday so the day off joins the weekend. You can switch back to the original date in your plan.`,
+    regions: 'Some regions have extra holidays of their own. Pick yours at the top of the page to add them.',
+    checked: 'These dates were checked by hand, because the open data gets some of them wrong.',
+    home: (n: number, f: F) => `Holidaisy works out how to place your leave days around public holidays and weekends, so a few days of leave become long breaks. It covers ${f(n)} countries, in English and Arabic. It is free, with no account and no ads, and your plan stays on your device. Pick a country to see its holidays for the year and the breaks they make.`,
+  },
   garden: 'Your breaks',
 };
 type Widen<T> = T extends (...a: infer A) => string ? (...a: A) => string : T extends string ? string : T;
